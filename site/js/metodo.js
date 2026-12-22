@@ -18,14 +18,18 @@ try {
   porId("regras-lista").replaceChildren(tabela([{ t: "Lado" }, { t: "Sinal" }, { t: "Regra" }],
     Object.entries(inicio.regioes).flatMap(([l, r]) => r.sinais.map((s) =>
       [LADOS[l], s.nome, regraEmTexto(s.regra) + (s.publicado ? "" : " Fora da contagem: a fonte ainda não autorizou a publicação.")])), "Regra de cada sinal"));
+  const semDados = c.episodios.reduce((n, e) => n + e.meses - e.meses_com_dados, 0);
   const h = inicio.regioes.brasil.historico;
   porId("fgv-corpo").replaceChildren(
     tabela([{ t: "Situação segundo a FGV" }, { t: "Meses", n: true }, { t: "Com “Predominam pioras”", n: true }], [
       ["Em recessão", String(c.meses_recessao), String(c.pioras_recessao)],
-      ["Fora de recessão", String(c.meses_normais), String(c.pioras_normais)]], "Meses de recessão e sinais"),
-    el("p", {}, `Os sinais não mostraram pioras em ${c.meses_recessao - c.pioras_recessao} dos ${c.meses_recessao} meses de recessão. Mostraram pioras em ${c.pioras_normais} meses em que não havia recessão.`),
-    tabela([{ t: "Recessão" }, { t: "Primeira vez com “Predominam pioras”" }, { t: "Distância do início" }],
-      c.episodios.map((e) => [`${mes(e.inicio)} a ${mes(e.fim)}`, e.primeira_piora ? mes(e.primeira_piora) : "não apareceu", antecedencia(e)]), "Cada recessão"),
+      ["Sem recessão datada pela FGV", String(c.meses_normais), String(c.pioras_normais)]], "Meses de recessão e sinais"),
+    el("p", {}, `Faltou “Predominam pioras” em ${c.meses_recessao - c.pioras_recessao} dos ${c.meses_recessao} meses de recessão. A frase apareceu em ${c.pioras_normais} meses sem recessão datada. ${semDados ? `Outros ${semDados} meses de recessão ficaram fora da conta, porque ainda não havia sinais suficientes.` : ""} A FGV pode datar uma recessão muito depois, então os meses mais recentes ainda podem mudar de lado.`),
+    tabela([{ t: "Recessão" }, { t: "Primeira vez com “Predominam pioras”" }, { t: "Distância do início" }, { t: "O que diziam no primeiro mês" }, { t: "Meses com pioras durante a recessão" }],
+      c.episodios.map((e) => [`${mes(e.inicio)} a ${mes(e.fim)}`, e.primeira_piora ? mes(e.primeira_piora) : e.meses_com_dados ? "não apareceu" : "sem dados", antecedencia(e),
+        e.no_inicio ? `${e.no_inicio.texto}: ${e.no_inicio.melhorando} de ${e.no_inicio.validos} melhorando` : "sem sinais suficientes",
+        e.meses_com_dados ? `${e.meses_com_piora} de ${e.meses_com_dados}` : "sem dados"]), "Cada recessão"),
+    el("p", {}, "Um aviso antecipado pode ter durado só um mês. Compare com o que os sinais diziam no primeiro mês da recessão."),
     el("h3", {}, "Sinais do Brasil piorando, em % dos sinais"),
     el("p", { classe: "nota" }, "As áreas sombreadas são as recessões da FGV. A linha tracejada marca dois terços."),
     linha({ nome: "Sinais do Brasil piorando", datas: h.map((x) => `${x[0]}-01`), valores: h.map((x) => (x[2] / x[3]) * 100),

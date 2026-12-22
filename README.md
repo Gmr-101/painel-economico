@@ -12,7 +12,7 @@ recomendação de investimento.
 | `python -m pytest -q` | Roda os testes |
 | `python -m painel coletar --fonte bcb` | Busca os dados de uma fonte aprovada |
 | `python -m painel construir` | Calcula e gera os arquivos do site |
-| `python tools/checar_saida.py` | Procura chaves, e-mails e caminhos pessoais antes de um envio |
+| `python tools/checar_saida.py` | Procura chaves, e-mails, caminhos pessoais e dados sem licença antes de um envio |
 | `node --test tests/*.test.mjs` | Roda os testes das páginas |
 | `python -m http.server 8765 --directory site` | Abre o site neste computador, em http://localhost:8765 |
 

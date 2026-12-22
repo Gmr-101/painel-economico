@@ -1,6 +1,6 @@
 import { alinhar, enderecoDaSerie, idValido, recortar } from "./calculo.js";
 import { LADOS, TEMAS, el, falhou, ler, tabela } from "./dados.js";
-import { dataDe, mes, numero, valor } from "./formato.js";
+import { data, dataDe, mes, numero, valor } from "./formato.js";
 import { curva, legendaDaCurva, linha } from "./grafico.js";
 
 const porId = (id) => document.getElementById(id);
@@ -28,6 +28,8 @@ function periodos(aoMudar) {
 
 const TIPOS = { oficial: "taxa oficial do prazo", interpolado: "calculado entre dois títulos", proximo: "título mais próximo" };
 
+const dataDaCurva = (c) => c.pontos.map((p) => p.hoje?.data).filter(Boolean).sort().at(-1);
+
 async function juros() {
   const [curvas, bancos] = await Promise.all([ler("curvas"), ler("bancos_centrais")]);
   const taxa = (p) => (p ? `${numero(p.taxa, 2)}%` : "sem dado");
@@ -37,17 +39,17 @@ async function juros() {
   ]));
   return [
     el("section", { id: "curvas" }, el("h2", {}, "Curvas de juros"), el("p", { classe: "nota" }, "Taxa ao ano para cada prazo, em anos."), legendaDaCurva(),
-      el("div", { classe: "curvas" }, curvas.map((c) => el("article", { classe: "quadro" }, el("h3", {}, c.nome), curva(c)))),
+      el("div", { classe: "curvas" }, curvas.map((c) => el("article", { classe: "quadro" }, el("h3", {}, c.nome), el("p", { classe: "nota" }, `“Hoje”: ${data(dataDaCurva(c))}`), curva(c)))),
       el("details", {}, el("summary", {}, "Ver em tabela"), tabela(
         [{ t: "Curva" }, { t: "Prazo" }, { t: "Hoje", n: true }, { t: "Há 1 mês", n: true }, { t: "Há 1 ano", n: true }, { t: "Como foi obtida" }],
         linhas, "Curvas de juros"))),
     el("section", { id: "bancos" }, el("h2", {}, "Juros dos bancos centrais"),
       bancos.length ? tabela(
-        [{ t: "País" }, { t: "Taxa ao ano", n: true }, { t: "Última mudança, em pontos", n: true }, { t: "Mês da mudança" }],
+        [{ t: "País" }, { t: "Taxa ao ano", n: true }, { t: "Última mudança, em pontos", n: true }, { t: "Mês da mudança" }, { t: "Dados até" }],
         bancos.map((b) => [b.pais, `${numero(b.taxa, 2)}%`,
-          b.mudanca === null ? "sem dado" : (b.mudanca > 0 ? "+" : "") + numero(b.mudanca, 2), mes(b.data_mudanca)]),
+          b.mudanca === null ? "sem dado" : (b.mudanca > 0 ? "+" : "") + numero(b.mudanca, 2), mes(b.data_mudanca), mes(b.data)]),
         "Juros dos bancos centrais") : el("p", {}, "Sem dados."),
-      bancos.length ? el("p", { classe: "nota" }, `Fonte: BIS. Dados até ${mes(bancos[0].data)}.`) : null,
+      bancos.length ? el("p", { classe: "nota" }, "Fonte: BIS.") : null,
       el("h2", {}, "Indicadores")),
   ];
 }

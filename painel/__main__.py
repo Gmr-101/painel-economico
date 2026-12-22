@@ -5,7 +5,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from painel.armazem import LEITORES, coletar, ler_serie
+from painel.armazem import LEITORES, coletar, ler_estado, ler_serie
 from painel.catalogo import carregar
 from painel.construir import construir
 
@@ -25,7 +25,7 @@ def main() -> int:
     b.add_argument("--saida", type=Path, default=RAIZ / "site" / "dados")
     a = p.parse_args()
     if a.comando == "construir":
-        construir(carregar(), lambda id: ler_serie(id, a.dados), date.today(), a.saida)
+        construir(carregar(), lambda id: ler_serie(id, a.dados), date.today(), a.saida, ler_estado(a.dados))
         return 0
     if a.fonte == "fred" and not os.environ.get("FRED_API_KEY"):
         if not sys.stdin.isatty():

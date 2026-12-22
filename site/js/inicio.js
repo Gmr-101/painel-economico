@@ -56,6 +56,10 @@ function detalhes(lado, r) {
 try {
   const d = await ler("inicio");
   porId("atualizado").textContent = `Atualizado em ${data(d.atualizado)}`;
+  if (d.falhas.length) {
+    porId("atualizado").after(el("p", { classe: "nota", role: "status" }, "Coleta com falha, com os últimos dados bons no lugar: ",
+      d.falhas.map((f) => `${f.fonte}, ${f.series} ${f.series === 1 ? "indicador" : "indicadores"}, última coleta ${data(f.desde)}`).join("; "), "."));
+  }
   const lados = Object.keys(LADOS);
   porId("resumos").replaceChildren(...lados.map((l) => resumo(l, d.regioes[l])));
   porId("detalhes").replaceChildren(...lados.map((l) => detalhes(l, d.regioes[l])));

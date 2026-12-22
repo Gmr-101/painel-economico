@@ -121,3 +121,23 @@ def test_ultimo_ponto_do_historico_e_a_contagem_do_topo(montar):
     br = json.loads(montar(ate_out)["inicio.json"])["regioes"]["brasil"]
     assert br["historico"][-1] == ["2026-12", br["melhorando"], br["piorando"], br["validos"]]
     assert br["historico"][-2][0] == "2026-11"
+
+
+def test_falha_de_coleta_aparece(tmp_path):
+    cat = carregar()
+    estado = {i: {"ultima_coleta": "2026-12-21", "ultima_data": "2026-12-01", "erro": None} for i in cat}
+    estado["dolar"] = {"ultima_coleta": "2026-12-10", "ultima_data": "2026-12-09", "erro": "texto de fora"}
+    del estado["indpro"]
+    construir(cat, pontos, HOJE, tmp_path, estado)
+    falhas = json.loads((tmp_path / "inicio.json").read_text(encoding="utf-8"))["falhas"]
+    assert falhas == [{"fonte": "Banco Central do Brasil", "series": 1, "desde": "2026-12-10"},
+                      {"fonte": "FRED", "series": 1, "desde": None}]
+    dolar = json.loads((tmp_path / "series" / "dolar.json").read_text(encoding="utf-8"))
+    assert (dolar["coletado"], dolar["falhou"]) == ("2026-12-10", True)
+    assert not any("texto de fora" in a.read_text(encoding="utf-8") for a in tmp_path.rglob("*.json"))
+
+
+def test_sem_falhas(tmp_path):
+    cat = carregar()
+    construir(cat, pontos, HOJE, tmp_path, {i: {"ultima_coleta": "2026-12-21", "erro": None} for i in cat})
+    assert json.loads((tmp_path / "inicio.json").read_text(encoding="utf-8"))["falhas"] == []

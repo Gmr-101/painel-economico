@@ -30,6 +30,8 @@ export function mini(valores) {
 function montar(caixa, criar, pontos) {
   let u = null;
   let largura = 0;
+  const voz = el("p", { classe: "so-voz", "aria-live": "polite" });
+  caixa.append(voz);
   const desenhar = () => {
     if (!caixa.isConnected) { redesenhar.delete(desenhar); return; }
     largura = caixa.clientWidth;
@@ -46,6 +48,7 @@ function montar(caixa, criar, pontos) {
     e.preventDefault();
     const i = Math.max(0, Math.min(pontos - 1, (u.cursor.idx ?? pontos - 1) + passo));
     u.setCursor({ left: u.valToPos(u.data[0][i], "x"), top: 10 });
+    voz.textContent = caixa.querySelector(".dica")?.textContent ?? "";
   });
   caixa.addEventListener("blur", () => u?.setCursor({ left: -10, top: -10 }));
 }
@@ -75,7 +78,7 @@ function eixos(formatarX, formatarY, larguraY = 58) {
 
 /** Linha no tempo. faixas: [["2008-10", "2009-03"], ...] ficam sombreadas. */
 export function linha({ nome, datas, valores, unidade, frequencia = "mensal", alto = false, grupo = null, faixas = [], limites = null, guias = [] }) {
-  const caixa = el("div", { classe: alto ? "grafico alto" : "grafico", role: "img" });
+  const caixa = el("div", { classe: alto ? "grafico alto" : "grafico", role: "group" });
   if (!datas.length) return el("p", { classe: "nota" }, "Sem dados para este período.");
   const n = datas.length - 1;
   caixa.setAttribute("aria-label",
@@ -144,7 +147,7 @@ export function legendaDaCurva() {
 
 /** Curva de juros: prazo na horizontal, uma linha para cada data. */
 export function curva({ nome, pontos }) {
-  const caixa = el("div", { classe: "grafico", role: "img" });
+  const caixa = el("div", { classe: "grafico", role: "group" });
   const x = pontos.map((p) => p.prazo);
   const series = QUANDO.map((q) => pontos.map((p) => p[q.id]?.taxa ?? null));
   if (series[0].every((v) => v === null)) return el("p", { classe: "nota" }, "Sem dados recentes.");

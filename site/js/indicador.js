@@ -51,6 +51,7 @@ function pagina(s, sinais) {
         ["Fonte", s.atribuicao],
         ["Página oficial", el("a", { href: s.link, rel: "noreferrer" }, new URL(s.link).hostname)],
         ["Frequência", FREQUENCIAS[s.frequencia] ?? s.frequencia],
+        ["Última coleta", s.coletado ? data(s.coletado) + (s.falhou ? ", as tentativas seguintes falharam" : "") : "sem data"],
         ["Próximo dado esperado até", s.proxima ? data(s.proxima) : "sem data"],
       ].flatMap(([t, v]) => [el("dt", {}, t), el("dd", {}, v)])),
       n ? el("button", { type: "button", onclick: () => baixar(s) }, "Baixar CSV") : null,

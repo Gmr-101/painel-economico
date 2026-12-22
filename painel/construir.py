@@ -16,6 +16,8 @@ from painel.sinais import MINIMO_DE_SINAIS, SINAIS, Dados, atrasado, atual, hist
 MINI = 36  # meses no minigráfico
 VARIAS_COLUNAS = {"curva_br", "bancos_centrais"}
 CASAS = 6
+FONTES = {"bcb": "Banco Central do Brasil", "focus": "Boletim Focus", "sidra": "IBGE", "fred": "FRED",
+          "tesouro": "Tesouro Nacional", "bis": "BIS"}
 
 
 def _mini(m: dict[int, float]) -> list[float]:
@@ -54,7 +56,7 @@ def _regiao(regiao, montados, dados: Dados, catalogo, hoje: date) -> dict:
 def _canais(montados, dados: Dados) -> list[dict]:
     selic, fed = para_mensal(dados("selic_mensal")), para_mensal(dados("fedfunds"))
     canais = [
-        ("dolar", "Dólar", "R$ por US$", para_mensal(dados("dolar"))),
+        ("dolar", "Dólar, média do mês", "R$ por US$", para_mensal(dados("dolar"))),
         ("diferencial", "Selic menos juro do Fed", "pontos percentuais", {k: selic[k] - fed[k] for k in selic if k in fed}),
         ("commodities_usd", "Commodities em dólar", "índice", montados["commodities_usd"]),
         ("china", "China: indicador antecedente", "índice", montados["chnlolitoaastsam"]),
@@ -63,7 +65,22 @@ def _canais(montados, dados: Dados) -> list[dict]:
              "data": rotulo(max(m)) if m else None, "mini": _mini(m)} for id, nome, un, m in canais]
 
 
-def _serie(s: Serie, pontos: dict[str, float], hoje: date) -> dict:
+def _falhou(s: Serie, estado: dict | None, hoje: date) -> bool:
+    """Sem coleta boa hoje. Uma etapa que nem rodou deixa o estado antigo, por isso vale a data e não só o erro."""
+    return estado is not None and (estado.get(s.id, {}).get("ultima_coleta") or "") < hoje.isoformat()
+
+
+def _falhas(catalogo: dict[str, Serie], estado: dict | None, hoje: date) -> list[dict]:
+    saida = []
+    for fonte, nome in FONTES.items():
+        ruins = [s for s in catalogo.values() if s.fonte == fonte and s.publicavel and _falhou(s, estado, hoje)]
+        if ruins:
+            datas = [estado.get(s.id, {}).get("ultima_coleta") for s in ruins]
+            saida.append({"fonte": nome, "series": len(ruins), "desde": min(datas) if all(datas) else None})
+    return saida
+
+
+def _serie(s: Serie, pontos: dict[str, float], hoje: date, estado: dict | None) -> dict:
     ultima = max(pontos, default=None)
     proxima = None
     if ultima:
@@ -78,10 +95,12 @@ def _serie(s: Serie, pontos: dict[str, float], hoje: date) -> dict:
         "publicavel": s.publicavel, "datas": list(pontos), "valores": [round(v, CASAS) for v in pontos.values()],
         "ultima": ultima, "proxima": proxima and proxima.isoformat(),
         "atrasado": ultima is None or armazem.atrasada(ultima, s, hoje),
+        "coletado": (estado or {}).get(s.id, {}).get("ultima_coleta"), "falhou": _falhou(s, estado, hoje),
     }
 
 
-def construir(catalogo: dict[str, Serie], ler: Dados, hoje: date, pasta: Path) -> None:
+def construir(catalogo: dict[str, Serie], ler: Dados, hoje: date, pasta: Path,
+              estado: dict | None = None) -> None:
     @cache
     def dados(id: str):
         """Única porta de entrada dos dados: sem licença confirmada, a série chega vazia a todos os cálculos."""
@@ -94,14 +113,15 @@ def construir(catalogo: dict[str, Serie], ler: Dados, hoje: date, pasta: Path) -
     for s in simples:
         temas.setdefault(s.tema, {"brasil": [], "mundo": []})[s.regiao].append(s.id)
     arquivos = {
-        "inicio.json": {"atualizado": hoje.isoformat(), "regioes": regioes, "canais": _canais(montados, dados)},
+        "inicio.json": {"atualizado": hoje.isoformat(), "regioes": regioes, "canais": _canais(montados, dados),
+                        "falhas": _falhas(catalogo, estado, hoje)},
         "temas.json": temas,
         "fontes.json": [{c: getattr(s, c) for c in ("id", "nome", "regiao", "tema", "atribuicao", "link", "publicavel")}
                         for s in catalogo.values()],
         "curvas.json": curvas(dados, hoje),
         "bancos_centrais.json": bancos_centrais(dados),
         "comparacao.json": comparar(historico("brasil", montados, hoje)) | {"recessoes": RECESSOES},
-        **{f"series/{s.id}.json": _serie(s, dados(s.id), hoje) for s in simples},
+        **{f"series/{s.id}.json": _serie(s, dados(s.id), hoje, estado) for s in simples},
     }
     pasta = Path(pasta)
     (pasta / "series").mkdir(parents=True, exist_ok=True)
