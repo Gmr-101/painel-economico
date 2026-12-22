@@ -56,19 +56,19 @@ def test_licenca_nao_confirmada_nao_publica_valores(montar):
 
 
 def test_nenhum_valor_escapa_por_outro_arquivo(montar):
-    a = montar(bancos_centrais="confirmar", dgs5="confirmar", dbgg="confirmar", indpro="somente_link")
+    a = montar(bancos_centrais="confirmar", juro_eua_5="confirmar", dbgg="confirmar", industria_eua="somente_link")
     assert json.loads(a["bancos_centrais.json"]) == []
     eua = next(c for c in json.loads(a["curvas.json"]) if c["id"] == "eua")
     assert next(p for p in eua["pontos"] if p["prazo"] == 5)["hoje"] is None
     r = json.loads(a["inicio.json"])["regioes"]
     assert next(p for p in r["brasil"]["pressoes"] if p["id"] == "divida_br")["valor"] is None
-    assert next(f for f in r["mundo"]["fatos"] if f["serie"] == "indpro")["valor"] is None
+    assert next(f for f in r["mundo"]["fatos"] if f["serie"] == "industria_eua")["valor"] is None
 
 
 def test_sinal_atrasado_aparece_mas_nao_conta(montar):
-    velho = lambda id: {d: v for d, v in pontos(id).items() if d < "2026-06"} if id == "icsa" else pontos(id)
+    velho = lambda id: {d: v for d, v in pontos(id).items() if d < "2026-06"} if id == "horas_eua" else pontos(id)
     m = json.loads(montar(velho)["inicio.json"])["regioes"]["mundo"]
-    s = next(x for x in m["sinais"] if x["id"] == "icsa")
+    s = next(x for x in m["sinais"] if x["id"] == "horas_eua")
     assert s["atrasado"] is True and s["direcao"] is not None and m["validos"] == 8
 
 
@@ -88,7 +88,7 @@ def test_series_e_temas(montar):
     assert s["ultima"] == "2026-12-01" and len(s["datas"]) == len(s["valores"]) == 48
     assert s["proxima"] == "2027-03-22"  # período de janeiro termina em 31/01, mais 50 dias
     t = json.loads(a["temas.json"])
-    assert "ibc_br" in t["atividade"]["brasil"] and "indpro" in t["atividade"]["mundo"]
+    assert "ibc_br" in t["atividade"]["brasil"] and "industria_eua" in t["atividade"]["mundo"]
     assert "curva_br" not in t["juros"]["brasil"] and "bancos_centrais" not in t["juros"]["mundo"]
 
 
@@ -127,11 +127,11 @@ def test_falha_de_coleta_aparece(tmp_path):
     cat = carregar()
     estado = {i: {"ultima_coleta": "2026-12-21", "ultima_data": "2026-12-01", "erro": None} for i in cat}
     estado["dolar"] = {"ultima_coleta": "2026-12-10", "ultima_data": "2026-12-09", "erro": "texto de fora"}
-    del estado["indpro"]
+    del estado["industria_eua"]
     construir(cat, pontos, HOJE, tmp_path, estado)
     falhas = json.loads((tmp_path / "inicio.json").read_text(encoding="utf-8"))["falhas"]
     assert falhas == [{"fonte": "Banco Central do Brasil", "series": 1, "desde": "2026-12-10"},
-                      {"fonte": "FRED", "series": 1, "desde": None}]
+                      {"fonte": "OCDE", "series": 1, "desde": None}]
     dolar = json.loads((tmp_path / "series" / "dolar.json").read_text(encoding="utf-8"))
     assert (dolar["coletado"], dolar["falhou"]) == ("2026-12-10", True)
     assert not any("texto de fora" in a.read_text(encoding="utf-8") for a in tmp_path.rglob("*.json"))

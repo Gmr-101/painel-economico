@@ -6,11 +6,14 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 
+from painel import rede
 from painel.catalogo import Serie
-from painel.fontes import Pontos, bcb, bis, focus, fred, sidra, tesouro
+from painel.fontes import (Pontos, banco_mundial, bcb, bce, bis, bls, census, eurostat, focus, ocde, ofr, sidra, tesouro,
+                           tesouro_eua)
 
-LEITORES = {"bcb": bcb.ler, "focus": focus.ler, "sidra": sidra.ler, "fred": fred.ler,
-            "tesouro": tesouro.ler, "bis": bis.ler}
+LEITORES = {"bcb": bcb.ler, "focus": focus.ler, "sidra": sidra.ler, "tesouro": tesouro.ler,
+            "bis": bis.ler, "ocde": ocde.ler, "tesouro_eua": tesouro_eua.ler, "bls": bls.ler, "census": census.ler,
+            "ofr": ofr.ler, "eurostat": eurostat.ler, "bce": bce.ler, "banco_mundial": banco_mundial.ler}
 TOLERANCIA = 45
 MESES = {"mensal": 1, "trimestral": 3}
 
@@ -63,10 +66,10 @@ def ler_estado(pasta: Path) -> dict:
     return estado
 
 
-def _coletar_uma(serie: Serie, hoje: date, pasta: Path) -> tuple[str | None, str | None]:
+def _coletar_uma(serie: Serie, hoje: date, pasta: Path, buscar) -> tuple[str | None, str | None]:
     """Devolve (última data, erro)."""
     try:
-        lido = LEITORES[serie.fonte](serie, hoje)
+        lido = LEITORES[serie.fonte](serie, hoje, buscar)
     except Exception as e:  # uma fonte ruim não pode parar as outras
         conhecido = type(e).__module__.startswith("painel.")
         return None, str(e) if conhecido else f"erro inesperado: {type(e).__name__}"
@@ -82,8 +85,9 @@ def coletar(fonte: str, catalogo: dict[str, Serie], hoje: date, pasta: Path, pub
     """Coleta todas as séries de uma fonte. Devolve 1 quando alguma falhou; as outras ficam guardadas."""
     series = [s for s in catalogo.values()
               if s.fonte == fonte and (s.publicavel or (s.licenca == "confirmar" and not publicar))]
+    buscar = rede.com_memoria()
     with ThreadPoolExecutor(4) as grupo:
-        resultados = list(grupo.map(lambda s: _coletar_uma(s, hoje, pasta), series))
+        resultados = list(grupo.map(lambda s: _coletar_uma(s, hoje, pasta, buscar), series))
     anterior, estado = ler_estado(pasta), {}
     for s, (ultima, erro) in zip(series, resultados):
         item = estado[s.id] = anterior.get(s.id, {"ultima_coleta": None, "ultima_data": None, "erro": None})

@@ -64,10 +64,10 @@ def test_atrasada_diaria():
 def fonte(monkeypatch):
     """Duas séries da fonte bcb, com leitor trocado por um de teste."""
     cat = {"a": replace(S, id="a"), "b": replace(S, id="b", licenca="confirmar"),
-           "c": replace(S, id="c", licenca="somente_link"), "d": replace(S, id="d", fonte="fred")}
+           "c": replace(S, id="c", licenca="somente_link"), "d": replace(S, id="d", fonte="bis")}
     pedidos, respostas = [], {}
 
-    def ler(serie, hoje):
+    def ler(serie, hoje, buscar):
         pedidos.append(serie.id)
         r = respostas.get(serie.id, PONTOS)
         if isinstance(r, Exception):

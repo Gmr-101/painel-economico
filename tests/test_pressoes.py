@@ -30,8 +30,8 @@ def degrau(meses, antes, depois):
 @pytest.mark.parametrize("regiao,id,serie_id,recuo,limiar", [
     ("brasil", "inadimplencia", "inadimplencia", 6, 0.2),
     ("brasil", "divida_br", "dbgg", 12, 1.0),
-    ("mundo", "juro_real_eua", "dfii10", 3, 0.3),
-    ("mundo", "divida_eua", "gfdegdq188s", 12, 1.0),
+    ("mundo", "juro_real_eua", "juro_real_eua", 3, 0.3),
+    ("mundo", "divida_eua", "divida_eua_pib", 12, 1.0),
 ])
 def test_limiares(regiao, id, serie_id, recuo, limiar):
     assert seta(regiao, id, **{serie_id: degrau(recuo, 5, 5 + limiar)}) == "sobe"  # no limiar já conta
@@ -63,14 +63,14 @@ def test_nucleos_sao_a_media_dos_quatro():
     assert p["valor"] == pytest.approx((1.01 ** 12 - 1) * 100 / 4, abs=0.01)
 
 
-@pytest.mark.parametrize("id,serie_id", [("inflacao_eua", "cpilfesl"), ("inflacao_euro", "cp0000ez19m086nest")])
+@pytest.mark.parametrize("id,serie_id", [("inflacao_eua", "nucleo_eua"), ("inflacao_euro", "precos_euro")])
 def test_inflacao_externa_acelera(id, serie_id):
     assert seta("mundo", id, **{serie_id: degrau(3, 100, 101)}) == "sobe"
 
 
 def test_fed_encolhendo_e_mais_pressao():
-    assert seta("mundo", "liquidez_fed", walcl=degrau(3, 100, 95)) == "sobe"
-    assert seta("mundo", "liquidez_fed", walcl=degrau(3, 100, 105)) == "desce"
+    assert seta("mundo", "liquidez_fed", balanco_fed=degrau(3, 100, 95)) == "sobe"
+    assert seta("mundo", "liquidez_fed", balanco_fed=degrau(3, 100, 105)) == "desce"
 
 
 def test_sem_dados_ou_atrasado():

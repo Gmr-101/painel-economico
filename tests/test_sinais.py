@@ -102,11 +102,11 @@ def test_icei_vale_mais_3_meses():
 def test_mes_parcial_conta():
     def dados(id):
         p = fonte()(id)
-        if id == "dtwexbgs":
+        if id == "dolar_global":
             p = {d: 100.0 for d in p} | {f"2026-12-{d:02d}": 200.0 for d in range(1, 6)}
         return p
-    sinal = next(s for s in SINAIS if s.id == "dtwexbgs")
-    assert atual(sinal, montar(dados)["dtwexbgs"], HOJE) == (chave("2026-12"), -1)
+    sinal = next(s for s in SINAIS if s.id == "dolar_global")
+    assert atual(sinal, montar(dados)["dolar_global"], HOJE) == (chave("2026-12"), -1)
 
 
 def test_sem_dados_nao_tem_direcao():
@@ -135,3 +135,10 @@ def test_historico_pede_6_sinais():
     m = montar(fonte())
     so5 = {id: v for i, (id, v) in enumerate(m.items()) if i < 5}
     assert historico("brasil", so5, HOJE) == []
+
+
+def test_sinais_trocados_em_dezembro_de_2026():
+    """Horas na indústria melhoram ao subir, ao contrário dos pedidos de seguro-desemprego que substituíram."""
+    regras = {s.id: (s.regra, s.atraso_meses) for s in SINAIS}
+    assert regras["horas_eua"] == ("sobe", 1)
+    assert regras["estresse_eua"] == ("desce", 0) and regras["dolar_global"] == ("desce", 0)

@@ -31,14 +31,14 @@ MEDIDORES = {
          lambda m: _menos(m("conta_corrente")), 12, 0.3, 1),
     ],
     "mundo": [
-        ("inflacao_eua", "EUA: núcleo da inflação em 12 meses", "%", ("cpilfesl",),
-         lambda m: var12(m("cpilfesl")), 3, 0.2, 1),
-        ("inflacao_euro", "Zona do euro: inflação em 12 meses", "%", ("cp0000ez19m086nest",),
-         lambda m: var12(m("cp0000ez19m086nest")), 3, 0.2, 1),
-        ("juro_real_eua", "EUA: juro real de 10 anos", "% ao ano", ("dfii10",), lambda m: m("dfii10"), 3, 0.3, 1),
-        ("liquidez_fed", "Balanço do Fed, variação em 12 meses", "%", ("walcl",),
-         lambda m: var12(m("walcl")), 3, 2.0, -1),
-        ("divida_eua", "EUA: dívida pública", "% do PIB", ("gfdegdq188s",), lambda m: m("gfdegdq188s"), 12, 1.0, 1),
+        ("inflacao_eua", "EUA: núcleo da inflação em 12 meses", "%", ("nucleo_eua",),
+         lambda m: var12(m("nucleo_eua")), 3, 0.2, 1),
+        ("inflacao_euro", "Zona do euro: inflação em 12 meses", "%", ("precos_euro",),
+         lambda m: var12(m("precos_euro")), 3, 0.2, 1),
+        ("juro_real_eua", "EUA: juro real de 10 anos", "% ao ano", ("juro_real_eua",), lambda m: m("juro_real_eua"), 3, 0.3, 1),
+        ("liquidez_fed", "Balanço do Fed, variação em 12 meses", "%", ("balanco_fed",),
+         lambda m: var12(m("balanco_fed")), 3, 2.0, -1),
+        ("divida_eua", "EUA: dívida pública", "% do PIB", ("divida_eua_pib",), lambda m: m("divida_eua_pib"), 12, 1.0, 1),
     ],
 }
 
@@ -49,9 +49,9 @@ FATOS = {
         ("Desemprego", "%", "desocupacao", lambda s: s),
     ],
     "mundo": [
-        ("Indústria dos EUA em 6 meses", "%", "indpro", lambda s: variacao(media3(s), 6)),
-        ("Núcleo da inflação dos EUA em 12 meses", "%", "cpilfesl", var12),
-        ("Desemprego dos EUA", "%", "unrate", lambda s: s),
+        ("Indústria dos EUA em 6 meses", "%", "industria_eua", lambda s: variacao(media3(s), 6)),
+        ("Núcleo da inflação dos EUA em 12 meses", "%", "nucleo_eua", var12),
+        ("Desemprego dos EUA", "%", "desemprego_eua", lambda s: s),
     ],
 }
 

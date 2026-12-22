@@ -106,7 +106,7 @@ try {
     const desenharComparacao = comparar(comparaveis);
     const primeiro = (l) => doTema[l].find((id) => comparaveis.some((c) => c.id === id));
     porId("a").value = primeiro("brasil") ?? "ibc_br";
-    porId("b").value = primeiro("mundo") ?? "indpro";
+    porId("b").value = primeiro("mundo") ?? "industria_eua";
     const tudo = () => { listar(); desenharComparacao(); };
     periodos(tudo);
     tudo();

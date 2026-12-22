@@ -9,7 +9,8 @@ CATALOGO = Path(__file__).parent.parent / "config" / "catalogo.json"
 VALORES = {
     "regiao": {"brasil", "mundo"},
     "tema": {"atividade", "inflacao", "juros", "credito", "fiscal", "trabalho", "cambio"},
-    "fonte": {"bcb", "focus", "sidra", "fred", "tesouro", "bis"},
+    "fonte": {"bcb", "focus", "sidra", "tesouro", "bis", "ocde", "tesouro_eua", "bls", "census", "ofr", "eurostat", "bce",
+              "banco_mundial"},
     "frequencia": {"diaria", "semanal", "mensal", "trimestral"},
     "licenca": {"publicar", "citar", "confirmar", "somente_link"},
 }

@@ -16,8 +16,10 @@ from painel.sinais import MINIMO_DE_SINAIS, SINAIS, Dados, atrasado, atual, hist
 MINI = 36  # meses no minigráfico
 VARIAS_COLUNAS = {"curva_br", "bancos_centrais"}
 CASAS = 6
-FONTES = {"bcb": "Banco Central do Brasil", "focus": "Boletim Focus", "sidra": "IBGE", "fred": "FRED",
-          "tesouro": "Tesouro Nacional", "bis": "BIS"}
+FONTES = {"bcb": "Banco Central do Brasil", "focus": "Boletim Focus", "sidra": "IBGE",
+          "tesouro": "Tesouro Nacional", "bis": "BIS", "ocde": "OCDE", "tesouro_eua": "Tesouro dos EUA",
+          "bls": "BLS, dos EUA", "census": "Census, dos EUA", "ofr": "OFR, dos EUA", "eurostat": "Eurostat",
+          "bce": "Banco Central Europeu", "banco_mundial": "Banco Mundial"}
 
 
 def _mini(m: dict[int, float]) -> list[float]:
@@ -54,12 +56,12 @@ def _regiao(regiao, montados, dados: Dados, catalogo, hoje: date) -> dict:
 
 
 def _canais(montados, dados: Dados) -> list[dict]:
-    selic, fed = para_mensal(dados("selic_mensal")), para_mensal(dados("fedfunds"))
+    selic, fed = para_mensal(dados("selic_mensal")), para_mensal(dados("juro_fed"))
     canais = [
         ("dolar", "Dólar, média do mês", "R$ por US$", para_mensal(dados("dolar"))),
         ("diferencial", "Selic menos juro do Fed", "pontos percentuais", {k: selic[k] - fed[k] for k in selic if k in fed}),
         ("commodities_usd", "Commodities em dólar", "índice", montados["commodities_usd"]),
-        ("china", "China: indicador antecedente", "índice", montados["chnlolitoaastsam"]),
+        ("china", "China: indicador antecedente", "índice", montados["antecedente_china"]),
     ]
     return [{"id": id, "nome": nome, "unidade": un, "valor": round(m[max(m)], 2) if m else None,
              "data": rotulo(max(m)) if m else None, "mini": _mini(m)} for id, nome, un, m in canais]

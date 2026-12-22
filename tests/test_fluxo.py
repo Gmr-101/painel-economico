@@ -1,6 +1,8 @@
 import re
 from pathlib import Path
 
+from painel.armazem import LEITORES
+
 PASTA = Path(__file__).parents[1] / ".github" / "workflows"
 TODOS = {p.name: p.read_text(encoding="utf-8") for p in PASTA.glob("*.yml")}
 DIARIO = TODOS.get("diario.yml", "")
@@ -12,10 +14,8 @@ def trabalhos(texto):
     return dict(zip(partes[1::2], partes[2::2]))
 
 
-def test_chave_do_fred_em_um_passo_so():
-    passos = re.split(r"^      - ", DIARIO, flags=re.M)
-    com_chave = [p for p in passos if "secrets.FRED_API_KEY" in p]
-    assert len(com_chave) == 1 and "--fonte fred" in com_chave[0]
+def test_nenhuma_fonte_pede_chave():
+    assert all("secrets." not in t for t in TODOS.values())
 
 
 def test_acoes_fixadas_por_codigo():
@@ -39,11 +39,16 @@ def test_ordem_e_travas():
     t = trabalhos(DIARIO)
     assert "needs: testes" in t["coletar"] and "needs: coletar" in t["publicar"]
     c = t["coletar"]
-    ordem = ["--fonte bis", "git status --porcelain", "painel construir", "checar_saida.py", "git push", "upload-pages-artifact"]
+    ordem = ["--fonte banco_mundial", "git status --porcelain", "painel construir", "checar_saida.py", "git push", "upload-pages-artifact"]
     assert [c.index(x) for x in ordem] == sorted(c.index(x) for x in ordem)
-    for fonte in ("bcb", "focus", "sidra", "tesouro", "bis", "fred"):
+    for fonte in LEITORES:
         assert f"--fonte {fonte} --publicar" in c
-    assert c.count("continue-on-error: true") == 6
+    assert c.count("continue-on-error: true") == len(LEITORES)
+
+
+def test_sondagem_cobre_todas_as_fontes():
+    lista = re.search(r"fonte: \[(.*)\]", TODOS["sondagem.yml"])[1]
+    assert sorted(lista.split(", ")) == sorted(LEITORES)
 
 
 def test_token_so_no_envio():

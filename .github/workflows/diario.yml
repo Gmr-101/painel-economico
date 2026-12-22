@@ -57,14 +57,33 @@ jobs:
       - id: tesouro
         continue-on-error: true
         run: python -m painel coletar --fonte tesouro --publicar
-      - id: fred
-        continue-on-error: true
-        env:
-          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
-        run: python -m painel coletar --fonte fred --publicar
       - id: bis
         continue-on-error: true
         run: python -m painel coletar --fonte bis --publicar
+      - id: ocde
+        continue-on-error: true
+        run: python -m painel coletar --fonte ocde --publicar
+      - id: tesouro_eua
+        continue-on-error: true
+        run: python -m painel coletar --fonte tesouro_eua --publicar
+      - id: bls
+        continue-on-error: true
+        run: python -m painel coletar --fonte bls --publicar
+      - id: census
+        continue-on-error: true
+        run: python -m painel coletar --fonte census --publicar
+      - id: ofr
+        continue-on-error: true
+        run: python -m painel coletar --fonte ofr --publicar
+      - id: eurostat
+        continue-on-error: true
+        run: python -m painel coletar --fonte eurostat --publicar
+      - id: bce
+        continue-on-error: true
+        run: python -m painel coletar --fonte bce --publicar
+      - id: banco_mundial
+        continue-on-error: true
+        run: python -m painel coletar --fonte banco_mundial --publicar
       - id: falhas
         env:
           PASSOS: ${{ toJSON(steps) }}

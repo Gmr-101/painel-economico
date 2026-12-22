@@ -2,7 +2,15 @@
   {"host": "api.bcb.gov.br", "caminho": "/dados/serie/"},
   {"host": "olinda.bcb.gov.br", "caminho": "/olinda/servico/Expectativas/"},
   {"host": "apisidra.ibge.gov.br", "caminho": "/values/"},
-  {"host": "api.stlouisfed.org", "caminho": "/fred/series/observations"},
   {"host": "www.tesourotransparente.gov.br", "caminho": "/ckan/dataset/"},
-  {"host": "stats.bis.org", "caminho": "/api/v2/data/"}
+  {"host": "stats.bis.org", "caminho": "/api/v2/data/"},
+  {"host": "home.treasury.gov", "caminho": "/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"},
+  {"host": "api.bls.gov", "caminho": "/publicAPI/v2/timeseries/data/"},
+  {"host": "www.census.gov", "caminho": "/econ_getzippedfile/"},
+  {"host": "www.financialresearch.gov", "caminho": "/financial-stress-index/data/"},
+  {"host": "sdmx.oecd.org", "caminho": "/public/rest/data/"},
+  {"host": "ec.europa.eu", "caminho": "/eurostat/api/dissemination/statistics/1.0/data/"},
+  {"host": "data-api.ecb.europa.eu", "caminho": "/service/data/"},
+  {"host": "www.worldbank.org", "caminho": "/en/research/commodity-markets"},
+  {"host": "thedocs.worldbank.org", "caminho": "/en/doc/"}
 ]

@@ -21,7 +21,7 @@ def test_prazos_de_cada_curva():
 
 def test_hoje_um_mes_e_um_ano_antes():
     s = {"2025-12-19": 4.0, "2025-12-22": 9.0, "2026-11-20": 4.5, "2026-11-23": 9.0, "2026-12-18": 4.8}
-    p = ponto(curvas(dados(dgs5=s), HOJE), "eua", 5)
+    p = ponto(curvas(dados(juro_eua_5=s), HOJE), "eua", 5)
     assert (p["hoje"]["taxa"], p["hoje"]["data"]) == (4.8, "2026-12-18")
     assert p["mes"]["taxa"] == 4.5 and p["ano"]["taxa"] == 4.0
     assert p["hoje"]["tipo"] == "oficial"
@@ -37,7 +37,7 @@ def test_tipo_do_ponto():
 
 
 def test_ponto_ausente_ou_antigo_e_vazio():
-    r = curvas(dados(dgs3={"2026-10-01": 4.0}), HOJE)
+    r = curvas(dados(juro_eua_3={"2026-10-01": 4.0}), HOJE)
     assert ponto(r, "eua", 3)["hoje"] is None  # mais de 15 dias antes da data pedida
     assert ponto(r, "pre", 5) == {"prazo": 5, "serie": "curva_br__pre_5", "hoje": None, "mes": None, "ano": None}
 

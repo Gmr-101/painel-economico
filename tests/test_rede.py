@@ -109,7 +109,7 @@ def test_erro_definitivo_nao_repete(servidor):
 def test_erro_nao_mostra_chave(servidor):
     servidor[1].append(erro(400))
     with pytest.raises(FalhaDeRede) as e:
-        buscar("https://api.stlouisfed.org/fred/series/observations", {"api_key": "segredo", "series_id": "X"})
+        buscar("https://api.bcb.gov.br/dados/serie/1", {"chave": "segredo", "id": "X"})
     assert "segredo" not in str(e.value)
     assert e.value.__cause__ is None and e.value.__suppress_context__
 
@@ -126,3 +126,29 @@ def test_redirecionamento_recusado_nao_repete_o_destino(servidor):
     with pytest.raises(Recusado) as e:
         buscar(URL)
     assert str(e.value) == "api.bcb.gov.br: redirecionamento recusado"
+
+
+def test_memoria_pede_cada_endereco_uma_vez(servidor):
+    """Seis séries do Tesouro dos EUA saem do mesmo arquivo; a memória evita baixá-lo seis vezes."""
+    from concurrent.futures import ThreadPoolExecutor
+    chamadas, roteiro = servidor
+    roteiro += [b"um", b"dois"]
+    b = rede.com_memoria()
+    with ThreadPoolExecutor(4) as g:
+        assert list(g.map(lambda _: b(URL, {"a": "1"}), range(8))) == [b"um"] * 8
+    assert b(URL, {"a": "2"}) == b"dois" and len(chamadas) == 2
+
+
+def test_memoria_nao_guarda_falha(servidor):
+    servidor[1].extend([erro(404), b"ok"])
+    b = rede.com_memoria()
+    with pytest.raises(FalhaDeRede):
+        b(URL)
+    assert b(URL) == b"ok"
+
+
+@pytest.mark.parametrize("url", ["https://api.stlouisfed.org/fred/series/observations",
+                                 "https://www.census.gov/outra", "https://www.worldbank.org/en/outra"])
+def test_fora_do_que_foi_aprovado(servidor, url):
+    with pytest.raises(Recusado):
+        buscar(url)

@@ -60,6 +60,22 @@ def buscar(url: str, params: dict[str, str] | None = None, cabecalhos: dict[str,
     return _tentar(completo, cabecalhos or {})
 
 
+def com_memoria():
+    """Um `buscar` que pede cada endereço uma vez só, para séries que saem do mesmo arquivo."""
+    respostas, travas, geral = {}, {}, threading.Lock()
+
+    def uma_vez(url: str, params: dict[str, str] | None = None, cabecalhos: dict[str, str] | None = None) -> bytes:
+        pedido = (url, tuple((params or {}).items()), tuple((cabecalhos or {}).items()))
+        with geral:
+            trava = travas.setdefault(pedido, threading.Lock())
+        with trava:
+            if pedido not in respostas:
+                respostas[pedido] = buscar(url, params, cabecalhos)
+            return respostas[pedido]
+
+    return uma_vez
+
+
 def _tentar(url: str, cabecalhos: dict[str, str]) -> bytes:
     motivo = ""
     saltos = tentativa = 0

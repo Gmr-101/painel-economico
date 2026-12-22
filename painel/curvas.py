@@ -9,7 +9,7 @@ from painel.sinais import Dados
 CURVAS = [
     ("pre", "Brasil, prefixado", "brasil", {p: f"curva_br__pre_{p}" for p in (3, 5, 10)}),
     ("ipca", "Brasil, IPCA+", "brasil", {p: f"curva_br__ipca_{p}" for p in (3, 5, 10, 15)}),
-    ("eua", "EUA, nominal", "mundo", {p: f"dgs{p}" for p in (3, 5, 10, 20)}),
+    ("eua", "EUA, nominal", "mundo", {p: f"juro_eua_{p}" for p in (3, 5, 10, 20)}),
 ]
 PAISES = {
     "BR": "Brasil", "US": "Estados Unidos", "XM": "Zona do euro", "GB": "Reino Unido", "JP": "Japão", "CN": "China",
