@@ -1,6 +1,6 @@
 # Painel Econômico
 
-Site público que mostra, lado a lado, para onde apontam os sinais econômicos do Brasil e do mundo.
+Site público que mostra, lado a lado, para onde apontam os sinais econômicos do Brasil e do mundo: https://gmr-101.github.io/painel-economico/
 
 Os sinais mostram direção; não preveem recessões. Conteúdo informativo: descreve dados econômicos e não é
 recomendação de investimento.
@@ -18,8 +18,8 @@ recomendação de investimento.
 
 ## Rotina
 
-Depois do lançamento, o fluxo `diario` roda todo dia às 09:17 de São Paulo: testa, busca os dados, calcula e publica. Uma fonte que
-falha não para as outras; o site mantém o último dado bom e marca o que ficou atrasado.
+O fluxo `diario` roda todo dia às 09:17 de São Paulo: testa, busca os dados, calcula e publica. Uma fonte que
+falha é tentada de novo e não para as outras; o site mantém o último dado bom e marca o que ficou atrasado.
 
 ## Dados e licenças
 

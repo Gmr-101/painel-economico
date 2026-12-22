@@ -62,3 +62,8 @@ def test_repetir_parte_da_versao_mais_nova():
 
 def test_data_de_sao_paulo():
     assert "\nenv:\n  TZ: America/Sao_Paulo\n" in DIARIO
+
+
+def test_roda_todo_dia_as_9h17_de_sao_paulo():
+    """O horário do GitHub é o UTC, três horas à frente."""
+    assert re.search(r'^  schedule:\n    - cron: "17 12 \* \* \*"\n', DIARIO, flags=re.M)

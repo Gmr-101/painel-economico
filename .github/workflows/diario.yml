@@ -1,9 +1,8 @@
 # Todo dia às 09:17 de São Paulo: testa, coleta, calcula e publica o site.
 name: diario
 on:
-  # Pausado até o lançamento ser aprovado:
-  # schedule:
-  #   - cron: "17 12 * * *"
+  schedule:
+    - cron: "17 12 * * *"
   workflow_dispatch:
 permissions: {}
 env:
