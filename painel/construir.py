@@ -1,7 +1,6 @@
 """Calcula tudo e escreve os arquivos que o site lê. Séries sem licença confirmada nunca chegam aqui com valores."""
 
 import json
-import shutil
 from datetime import date, timedelta
 from functools import cache
 from pathlib import Path
@@ -98,9 +97,10 @@ def construir(catalogo: dict[str, Serie], ler: Dados, hoje: date, pasta: Path) -
         **{f"series/{s.id}.json": _serie(s, dados(s.id), hoje) for s in simples},
     }
     pasta = Path(pasta)
-    if (pasta / "series").exists():
-        shutil.rmtree(pasta / "series")
-    (pasta / "series").mkdir(parents=True)
+    (pasta / "series").mkdir(parents=True, exist_ok=True)
+    for velho in (pasta / "series").glob("*.json"):
+        if f"series/{velho.name}" not in arquivos:
+            velho.unlink()
     for nome, conteudo in arquivos.items():
         texto = json.dumps(conteudo, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
         (pasta / nome).write_text(texto + "\n", encoding="utf-8", newline="\n")

@@ -97,3 +97,12 @@ def test_arquivo_antigo_some(tmp_path):
     (tmp_path / "series" / "extinta.json").write_text("{}")
     construir(carregar(), pontos, HOJE, tmp_path)
     assert not (tmp_path / "series" / "extinta.json").exists()
+
+
+def test_nao_apaga_a_pasta(tmp_path, monkeypatch):
+    """O OneDrive bloqueia a remoção da pasta; só os arquivos sobrando podem ser apagados."""
+    def bloqueado(*a, **k):
+        raise PermissionError
+    construir(carregar(), pontos, HOJE, tmp_path)
+    monkeypatch.setattr("os.rmdir", bloqueado)
+    construir(carregar(), pontos, HOJE, tmp_path)
