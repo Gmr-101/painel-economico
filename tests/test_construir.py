@@ -1,0 +1,99 @@
+import json
+from dataclasses import replace
+from datetime import date
+
+import pytest
+
+from painel.catalogo import carregar
+from painel.construir import construir
+from painel.mensal import chave
+
+HOJE = date(2026, 12, 21)
+
+
+def pontos(id):
+    """48 meses até dezembro de 2026, subindo devagar."""
+    k1 = chave("2026-12")
+    return {f"{k // 12}-{k % 12 + 1:02d}-01": 100.0 + (k - k1) / 10 for k in range(k1 - 47, k1 + 1)}
+
+
+@pytest.fixture
+def montar(tmp_path):
+    def f(dados=pontos, n=[0], **licencas):
+        cat = {i: replace(s, licenca=licencas.get(i, "citar")) for i, s in carregar().items()}
+        n[0] += 1
+        pasta = tmp_path / str(n[0])
+        construir(cat, dados, HOJE, pasta)
+        return {str(a.relative_to(pasta)).replace("\\", "/"): a.read_text(encoding="utf-8") for a in pasta.rglob("*.json")}
+    return f
+
+
+def test_arquivos(montar):
+    a = montar()
+    assert {"inicio.json", "temas.json", "curvas.json", "bancos_centrais.json", "comparacao.json",
+            "series/ibc_br.json"} <= set(a)
+
+
+def test_inicio(montar):
+    d = json.loads(montar()["inicio.json"])
+    assert d["atualizado"] == "2026-12-21"
+    br = d["regioes"]["brasil"]
+    assert len(br["sinais"]) == 9 and br["validos"] == 9
+    assert br["melhorando"] == sum(s["direcao"] == 1 for s in br["sinais"])
+    assert set(br["sinais"][0]) == {"id", "nome", "regra", "direcao", "data", "atrasado", "mini", "series"}
+    assert len(br["pressoes"]) == 5 and len(br["fatos"]) == 3
+    assert {c["id"] for c in d["canais"]} == {"dolar", "diferencial", "commodities_usd", "china"}
+
+
+def test_licenca_nao_confirmada_nao_publica_valores(montar):
+    for licenca in ("somente_link", "confirmar"):
+        a = montar(icc=licenca)
+        s = json.loads(a["series/icc.json"])
+        assert s["datas"] == [] and s["valores"] == [] and s["publicavel"] is False
+        sinal = next(x for x in json.loads(a["inicio.json"])["regioes"]["brasil"]["sinais"] if x["id"] == "icc")
+        assert sinal["direcao"] is None and sinal["mini"] == []
+        assert json.loads(a["inicio.json"])["regioes"]["brasil"]["validos"] == 8
+
+
+def test_nenhum_valor_escapa_por_outro_arquivo(montar):
+    a = montar(bancos_centrais="confirmar", dgs5="confirmar", dbgg="confirmar", indpro="somente_link")
+    assert json.loads(a["bancos_centrais.json"]) == []
+    eua = next(c for c in json.loads(a["curvas.json"]) if c["id"] == "eua")
+    assert next(p for p in eua["pontos"] if p["prazo"] == 5)["hoje"] is None
+    r = json.loads(a["inicio.json"])["regioes"]
+    assert next(p for p in r["brasil"]["pressoes"] if p["id"] == "divida_br")["valor"] is None
+    assert next(f for f in r["mundo"]["fatos"] if f["serie"] == "indpro")["valor"] is None
+
+
+def test_sinal_atrasado_aparece_mas_nao_conta(montar):
+    velho = lambda id: {d: v for d, v in pontos(id).items() if d < "2026-06"} if id == "icsa" else pontos(id)
+    m = json.loads(montar(velho)["inicio.json"])["regioes"]["mundo"]
+    s = next(x for x in m["sinais"] if x["id"] == "icsa")
+    assert s["atrasado"] is True and s["direcao"] is not None and m["validos"] == 8
+
+
+def test_parcial(montar):
+    assert json.loads(montar()["inicio.json"])["regioes"]["mundo"]["parcial"] is True
+    ate_nov = lambda id: {d: v for d, v in pontos(id).items() if d < "2026-12"}
+    assert json.loads(montar(ate_nov)["inicio.json"])["regioes"]["mundo"]["parcial"] is False
+
+
+def test_repetir_da_o_mesmo_resultado(montar):
+    assert montar() == montar()
+
+
+def test_series_e_temas(montar):
+    a = montar()
+    s = json.loads(a["series/ibc_br.json"])
+    assert s["ultima"] == "2026-12-01" and len(s["datas"]) == len(s["valores"]) == 48
+    assert s["proxima"] == "2027-03-22"  # período de janeiro termina em 31/01, mais 50 dias
+    t = json.loads(a["temas.json"])
+    assert "ibc_br" in t["atividade"]["brasil"] and "indpro" in t["atividade"]["mundo"]
+    assert "curva_br" not in t["juros"]["brasil"] and "bancos_centrais" not in t["juros"]["mundo"]
+
+
+def test_arquivo_antigo_some(tmp_path):
+    (tmp_path / "series").mkdir()
+    (tmp_path / "series" / "extinta.json").write_text("{}")
+    construir(carregar(), pontos, HOJE, tmp_path)
+    assert not (tmp_path / "series" / "extinta.json").exists()

@@ -1,0 +1,106 @@
+"""Calcula tudo e escreve os arquivos que o site lê. Séries sem licença confirmada nunca chegam aqui com valores."""
+
+import json
+import shutil
+from datetime import date, timedelta
+from functools import cache
+from pathlib import Path
+
+from painel import armazem
+from painel.catalogo import Serie
+from painel.comparacao import RECESSOES, comparar
+from painel.curvas import bancos_centrais, curvas
+from painel.mensal import para_mensal, rotulo
+from painel.pressoes import fatos, pressoes
+from painel.sinais import SINAIS, Dados, atrasado, atual, historico, montar, resumo
+
+MINI = 36  # meses no minigráfico
+VARIAS_COLUNAS = {"curva_br", "bancos_centrais"}
+CASAS = 6
+
+
+def _mini(m: dict[int, float]) -> list[float]:
+    return [round(m[k], 4) for k in sorted(m)[-MINI:]]
+
+
+def _regiao(regiao, montados, dados: Dados, catalogo, hoje: date) -> dict:
+    sinais, contam, parcial = [], [], False
+    este_mes = hoje.year * 12 + hoje.month - 1
+    for s in (s for s in SINAIS if s.regiao == regiao):
+        m = montados[s.id]
+        achado = atual(s, m, hoje)
+        tarde = atrasado(s, dados, catalogo, hoje)
+        if achado and not tarde:
+            contam.append(achado[1])
+            diario = any(catalogo[i.split("__")[0]].frequencia in ("diaria", "semanal") for i in s.series)
+            parcial = parcial or (achado[0] == este_mes and diario)
+        sinais.append({
+            "id": s.id, "nome": s.nome, "regra": s.regra, "series": [i.split("__")[0] for i in s.series],
+            "direcao": achado[1] if achado else None, "data": rotulo(achado[0]) if achado else None,
+            "atrasado": tarde, "mini": _mini({k: v for k, v in m.items() if k <= este_mes}),
+        })
+    return {
+        "resumo": resumo(contam), "melhorando": contam.count(1), "piorando": contam.count(-1), "validos": len(contam),
+        "parcial": parcial, "sinais": sinais,
+        "fatos": fatos(regiao, dados, catalogo, hoje), "pressoes": pressoes(regiao, dados, catalogo, hoje),
+        "historico": [[rotulo(k), *resto] for k, *resto in historico(regiao, montados, hoje)],
+    }
+
+
+def _canais(montados, dados: Dados) -> list[dict]:
+    selic, fed = para_mensal(dados("selic_mensal")), para_mensal(dados("fedfunds"))
+    canais = [
+        ("dolar", "Dólar", "R$ por US$", para_mensal(dados("dolar"))),
+        ("diferencial", "Selic menos juro do Fed", "pontos percentuais", {k: selic[k] - fed[k] for k in selic if k in fed}),
+        ("commodities_usd", "Commodities em dólar", "índice", montados["commodities_usd"]),
+        ("china", "China: indicador antecedente", "índice", montados["chnlolitoaastsam"]),
+    ]
+    return [{"id": id, "nome": nome, "unidade": un, "valor": round(m[max(m)], 2) if m else None,
+             "data": rotulo(max(m)) if m else None, "mini": _mini(m)} for id, nome, un, m in canais]
+
+
+def _serie(s: Serie, pontos: dict[str, float], hoje: date) -> dict:
+    ultima = max(pontos, default=None)
+    proxima = None
+    if ultima:
+        depois = armazem.fim_do_periodo(ultima, s.frequencia) + timedelta(days=1)
+        passo = {"diaria": 1, "semanal": 7}.get(s.frequencia)
+        if passo:
+            proxima = date.fromisoformat(ultima) + timedelta(days=passo + s.atraso_dias)
+        else:
+            proxima = armazem.fim_do_periodo(depois.isoformat(), s.frequencia) + timedelta(days=s.atraso_dias)
+    campos = ("id", "nome", "regiao", "tema", "unidade", "frequencia", "atribuicao", "link", "explicacao", "por_que_importa")
+    return {c: getattr(s, c) for c in campos} | {
+        "publicavel": s.publicavel, "datas": list(pontos), "valores": [round(v, CASAS) for v in pontos.values()],
+        "ultima": ultima, "proxima": proxima and proxima.isoformat(),
+        "atrasado": ultima is None or armazem.atrasada(ultima, s, hoje),
+    }
+
+
+def construir(catalogo: dict[str, Serie], ler: Dados, hoje: date, pasta: Path) -> None:
+    @cache
+    def dados(id: str):
+        """Única porta de entrada dos dados: sem licença confirmada, a série chega vazia a todos os cálculos."""
+        return ler(id) if catalogo[id.split("__")[0]].publicavel else {}
+
+    montados = montar(dados)
+    regioes = {r: _regiao(r, montados, dados, catalogo, hoje) for r in ("brasil", "mundo")}
+    simples = [s for s in catalogo.values() if s.id not in VARIAS_COLUNAS]
+    temas: dict = {}
+    for s in simples:
+        temas.setdefault(s.tema, {"brasil": [], "mundo": []})[s.regiao].append(s.id)
+    arquivos = {
+        "inicio.json": {"atualizado": hoje.isoformat(), "regioes": regioes, "canais": _canais(montados, dados)},
+        "temas.json": temas,
+        "curvas.json": curvas(dados, hoje),
+        "bancos_centrais.json": bancos_centrais(dados),
+        "comparacao.json": comparar(historico("brasil", montados, hoje)) | {"recessoes": RECESSOES},
+        **{f"series/{s.id}.json": _serie(s, dados(s.id), hoje) for s in simples},
+    }
+    pasta = Path(pasta)
+    if (pasta / "series").exists():
+        shutil.rmtree(pasta / "series")
+    (pasta / "series").mkdir(parents=True)
+    for nome, conteudo in arquivos.items():
+        texto = json.dumps(conteudo, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+        (pasta / nome).write_text(texto + "\n", encoding="utf-8", newline="\n")
