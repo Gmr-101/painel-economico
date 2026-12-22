@@ -81,11 +81,15 @@ def fonte(monkeypatch):
 def test_falha_nao_derruba_as_outras(fonte, tmp_path):
     cat, _, respostas = fonte
     respostas["a"] = FalhaDeRede("api: HTTP 503")
-    assert coletar("bcb", cat, HOJE, tmp_path) == 0
+    assert coletar("bcb", cat, HOJE, tmp_path) == 1  # avisa, mas guarda o que deu certo
     assert ler_serie("b", tmp_path) == PONTOS
     estado = json.loads((tmp_path / "estado_bcb.json").read_text(encoding="utf-8"))
     assert estado["a"]["erro"] == "api: HTTP 503" and estado["b"]["erro"] is None
     assert estado["b"]["ultima_data"] == "2018-04-01" and estado["b"]["ultima_coleta"] == "2026-12-21"
+
+
+def test_tudo_certo(fonte, tmp_path):
+    assert coletar("bcb", fonte[0], HOJE, tmp_path) == 0
 
 
 def test_tudo_falhou(fonte, tmp_path):
@@ -122,3 +126,18 @@ def test_varias_colunas(fonte, tmp_path):
     assert ler_serie("a__BR", tmp_path) == {"2026-11-01": 13.75}
     estado = json.loads((tmp_path / "estado_bcb.json").read_text(encoding="utf-8"))
     assert estado["a"]["ultima_data"] == "2026-11-01"
+
+
+def test_um_ponto_retirado_nao_congela_a_serie(tmp_path):
+    gravar("x", PONTOS, S, HOJE, tmp_path)
+    novos = {d: v for d, v in PONTOS.items() if d != "2014-03-01"} | {"2018-05-01": 1.0}
+    assert gravar("x", novos, S, HOJE, tmp_path) is None
+    assert ler_serie("x", tmp_path) == novos
+    menos = {d: v for d, v in novos.items() if d not in ("2014-04-01", "2014-05-01")}
+    assert "histórico" in gravar("x", menos, S, HOJE, tmp_path)
+
+
+def test_janela_que_anda_e_recusada(tmp_path):
+    """Perder o começo, mesmo um ponto por dia, apagaria o histórico aos poucos."""
+    gravar("x", PONTOS, S, HOJE, tmp_path)
+    assert "histórico" in gravar("x", dict(list(PONTOS.items())[1:]), S, HOJE, tmp_path)

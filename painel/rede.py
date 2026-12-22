@@ -78,7 +78,12 @@ def _tentar(url: str, cabecalhos: dict[str, str]) -> bytes:
                 saltos += 1
                 if saltos > 3:
                     raise FalhaDeRede(f"{host}: redirecionamentos demais") from None
-                url = urljoin(url, destino)
+                novo = urljoin(url, destino)
+                try:
+                    _conferir(novo)
+                except Recusado:  # o destino é texto de fora: não vai para a mensagem
+                    raise Recusado(f"{host}: redirecionamento recusado") from None
+                url = novo
                 continue
             motivo = f"HTTP {e.code}"
             if e.code != 429 and e.code < 500:

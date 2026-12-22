@@ -33,7 +33,8 @@ def gravar(id: str, novos: Pontos, serie: Serie, hoje: date, pasta: Path) -> str
     antigos = ler_serie(id, pasta)
     if antigos:
         inicio, fim = min(antigos), max(antigos)
-        if sum(inicio <= d <= fim for d in novos) < len(antigos):
+        retirados = len(antigos) - sum(inicio <= d <= fim for d in novos)
+        if min(novos) > inicio or retirados > max(1, len(antigos) // 200):  # a fonte pode corrigir até 0,5%
             return "histórico menor que o já guardado"
     texto = "data,valor\n" + "".join(f"{d},{novos[d]}\n" for d in sorted(novos))
     Path(pasta).mkdir(parents=True, exist_ok=True)
@@ -78,7 +79,7 @@ def _coletar_uma(serie: Serie, hoje: date, pasta: Path) -> tuple[str | None, str
 
 
 def coletar(fonte: str, catalogo: dict[str, Serie], hoje: date, pasta: Path, publicar: bool = False) -> int:
-    """Coleta todas as séries de uma fonte. Devolve 1 só quando nenhuma funcionou."""
+    """Coleta todas as séries de uma fonte. Devolve 1 quando alguma falhou; as outras ficam guardadas."""
     series = [s for s in catalogo.values()
               if s.fonte == fonte and (s.publicavel or (s.licenca == "confirmar" and not publicar))]
     with ThreadPoolExecutor(4) as grupo:
@@ -93,4 +94,4 @@ def coletar(fonte: str, catalogo: dict[str, Serie], hoje: date, pasta: Path, pub
     Path(pasta).mkdir(parents=True, exist_ok=True)
     (Path(pasta) / f"estado_{fonte}.json").write_text(
         json.dumps(estado, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
-    return 1 if series and all(erro for _, erro in resultados) else 0
+    return 1 if any(erro for _, erro in resultados) else 0

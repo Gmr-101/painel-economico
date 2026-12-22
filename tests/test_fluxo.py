@@ -49,3 +49,11 @@ def test_ordem_e_travas():
 def test_token_so_no_envio():
     assert DIARIO.count("persist-credentials: false") == DIARIO.count("actions/checkout@")
     assert DIARIO.count("github.token") == 1
+
+
+def test_repetir_parte_da_versao_mais_nova():
+    assert "ref: ${{ github.ref_name }}" in trabalhos(DIARIO)["coletar"]
+
+
+def test_data_de_sao_paulo():
+    assert "\nenv:\n  TZ: America/Sao_Paulo\n" in DIARIO

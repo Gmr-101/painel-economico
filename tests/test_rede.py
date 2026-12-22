@@ -119,3 +119,10 @@ def test_limite_de_tamanho(servidor, monkeypatch):
     servidor[1].append(b"x" * 11)
     with pytest.raises(FalhaDeRede):
         buscar(URL)
+
+
+def test_redirecionamento_recusado_nao_repete_o_destino(servidor):
+    servidor[1].append(erro(302, "https://exemplo.com/texto-de-fora/" + "ab12" * 8))
+    with pytest.raises(Recusado) as e:
+        buscar(URL)
+    assert str(e.value) == "api.bcb.gov.br: redirecionamento recusado"
