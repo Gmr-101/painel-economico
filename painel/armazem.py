@@ -2,6 +2,7 @@
 
 import csv
 import json
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
@@ -15,7 +16,11 @@ LEITORES = {"bcb": bcb.ler, "focus": focus.ler, "sidra": sidra.ler, "tesouro": t
             "bis": bis.ler, "ocde": ocde.ler, "tesouro_eua": tesouro_eua.ler, "bls": bls.ler, "census": census.ler,
             "ofr": ofr.ler, "eurostat": eurostat.ler, "bce": bce.ler, "banco_mundial": banco_mundial.ler}
 TOLERANCIA = 45
+PAUSA = 60  # segundos antes da segunda rodada
 MESES = {"mensal": 1, "trimestral": 3}
+
+
+_esperar = time.sleep
 
 
 def ler_serie(id: str, pasta: Path) -> Pontos:
@@ -66,30 +71,42 @@ def ler_estado(pasta: Path) -> dict:
     return estado
 
 
-def _coletar_uma(serie: Serie, hoje: date, pasta: Path, buscar) -> tuple[str | None, str | None]:
-    """Devolve (última data, erro)."""
+def _coletar_uma(serie: Serie, hoje: date, pasta: Path, buscar) -> tuple[str | None, str | None, bool]:
+    """Devolve (última data, erro, se vale tentar de novo)."""
     try:
         lido = LEITORES[serie.fonte](serie, hoje, buscar)
+    except rede.Recusado as e:
+        return None, str(e), False
     except Exception as e:  # uma fonte ruim não pode parar as outras
         conhecido = type(e).__module__.startswith("painel.")
-        return None, str(e) if conhecido else f"erro inesperado: {type(e).__name__}"
+        return None, str(e) if conhecido else f"erro inesperado: {type(e).__name__}", True
     varias = isinstance(next(iter(lido.values())), dict)
     partes = {f"{serie.id}__{k}": p for k, p in lido.items()} if varias else {serie.id: lido}
     recusas = [f"{id}: {motivo}" for id, p in partes.items() if (motivo := gravar(id, p, serie, hoje, pasta))]
     if recusas:
-        return None, "; ".join(recusas)
-    return max(max(p) for p in partes.values()), None
+        return None, "; ".join(recusas), True
+    return max(max(p) for p in partes.values()), None, False
+
+
+def _rodada(series: list[Serie], hoje: date, pasta: Path) -> list[tuple[str | None, str | None, bool]]:
+    buscar = rede.com_memoria()
+    with ThreadPoolExecutor(4) as grupo:
+        return list(grupo.map(lambda s: _coletar_uma(s, hoje, pasta, buscar), series))
 
 
 def coletar(fonte: str, catalogo: dict[str, Serie], hoje: date, pasta: Path, publicar: bool = False) -> int:
     """Coleta todas as séries de uma fonte. Devolve 1 quando alguma falhou; as outras ficam guardadas."""
     series = [s for s in catalogo.values()
               if s.fonte == fonte and (s.publicavel or (s.licenca == "confirmar" and not publicar))]
-    buscar = rede.com_memoria()
-    with ThreadPoolExecutor(4) as grupo:
-        resultados = list(grupo.map(lambda s: _coletar_uma(s, hoje, pasta, buscar), series))
+    resultados = _rodada(series, hoje, pasta)
+    de_novo = [i for i, (_, _, vale) in enumerate(resultados) if vale]
+    if de_novo:  # recusas passageiras são comuns; uma pausa costuma bastar
+        print(f"nova tentativa em {PAUSA} s: " + "; ".join(f"{series[i].id}: {resultados[i][1]}" for i in de_novo), flush=True)
+        _esperar(PAUSA)
+        for i, r in zip(de_novo, _rodada([series[i] for i in de_novo], hoje, pasta)):
+            resultados[i] = r
     anterior, estado = ler_estado(pasta), {}
-    for s, (ultima, erro) in zip(series, resultados):
+    for s, (ultima, erro, _) in zip(series, resultados):
         item = estado[s.id] = anterior.get(s.id, {"ultima_coleta": None, "ultima_data": None, "erro": None})
         item["erro"] = erro
         if erro is None:
@@ -98,4 +115,4 @@ def coletar(fonte: str, catalogo: dict[str, Serie], hoje: date, pasta: Path, pub
     Path(pasta).mkdir(parents=True, exist_ok=True)
     (Path(pasta) / f"estado_{fonte}.json").write_text(
         json.dumps(estado, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
-    return 1 if any(erro for _, erro in resultados) else 0
+    return 1 if any(erro for _, erro, _ in resultados) else 0

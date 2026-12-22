@@ -7,7 +7,7 @@ import pytest
 from painel import armazem
 from painel.armazem import atrasada, coletar, gravar, ler_serie
 from painel.catalogo import carregar
-from painel.rede import FalhaDeRede
+from painel.rede import FalhaDeRede, Recusado
 
 HOJE = date(2026, 12, 21)
 S = replace(carregar()["ipca_mensal"], minimo=-100, maximo=100, atraso_dias=50)
@@ -75,6 +75,7 @@ def fonte(monkeypatch):
         return r
 
     monkeypatch.setitem(armazem.LEITORES, "bcb", ler)
+    monkeypatch.setattr(armazem, "_esperar", lambda s: None)
     return cat, pedidos, respostas
 
 
@@ -141,3 +142,33 @@ def test_janela_que_anda_e_recusada(tmp_path):
     """Perder o começo, mesmo um ponto por dia, apagaria o histórico aos poucos."""
     gravar("x", PONTOS, S, HOJE, tmp_path)
     assert "histórico" in gravar("x", dict(list(PONTOS.items())[1:]), S, HOJE, tmp_path)
+
+
+def test_falha_passageira_se_recupera_na_segunda_rodada(fonte, monkeypatch, tmp_path):
+    """O IBGE às vezes recusa um pedido e o aceita logo depois. Só a série que falhou é pedida de novo."""
+    cat, pedidos, respostas = fonte
+    respostas["a"] = FalhaDeRede("api: HTTP 403")
+    esperas, buscas, original = [], [], armazem.LEITORES["bcb"]
+
+    def ler(serie, hoje, buscar):
+        buscas.append(buscar)
+        return original(serie, hoje, buscar)
+
+    def esperar(segundos):
+        esperas.append(segundos)
+        respostas["a"] = PONTOS
+
+    monkeypatch.setitem(armazem.LEITORES, "bcb", ler)
+    monkeypatch.setattr(armazem, "_esperar", esperar)
+    assert coletar("bcb", cat, HOJE, tmp_path) == 0
+    assert sorted(pedidos) == ["a", "a", "b"] and esperas == [armazem.PAUSA]
+    assert buscas[-1] is not buscas[0]  # memória nova: a resposta ruim não é reaproveitada
+    estado = json.loads((tmp_path / "estado_bcb.json").read_text(encoding="utf-8"))
+    assert estado["a"]["erro"] is None and ler_serie("a", tmp_path) == PONTOS
+
+
+def test_endereco_recusado_nao_e_tentado_de_novo(fonte, tmp_path):
+    cat, pedidos, respostas = fonte
+    respostas["a"] = Recusado("endereço não aprovado")
+    assert coletar("bcb", cat, HOJE, tmp_path) == 1
+    assert sorted(pedidos) == ["a", "b"]
