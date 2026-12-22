@@ -1,0 +1,114 @@
+# Todo dia às 09:17 de São Paulo: testa, coleta, calcula e publica o site.
+name: diario
+on:
+  schedule:
+    - cron: "17 12 * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: diario
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: python -m pip install pytest==9.2.0
+      - run: python -m pytest -q
+      - run: node --test tests/*.test.mjs
+  coletar:
+    needs: testes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    outputs:
+      falhas: ${{ steps.falhas.outputs.lista }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - id: bcb
+        continue-on-error: true
+        run: python -m painel coletar --fonte bcb --publicar
+      - id: focus
+        continue-on-error: true
+        run: python -m painel coletar --fonte focus --publicar
+      - id: sidra
+        continue-on-error: true
+        run: python -m painel coletar --fonte sidra --publicar
+      - id: tesouro
+        continue-on-error: true
+        run: python -m painel coletar --fonte tesouro --publicar
+      - id: fred
+        continue-on-error: true
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python -m painel coletar --fonte fred --publicar
+      - id: bis
+        continue-on-error: true
+        run: python -m painel coletar --fonte bis --publicar
+      - id: falhas
+        env:
+          PASSOS: ${{ toJSON(steps) }}
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          passos = json.loads(os.environ["PASSOS"])
+          print("lista=" + " ".join(n for n, p in passos.items() if p["outcome"] == "failure"))
+          PY
+      - name: Só a pasta de dados pode ter mudado
+        run: |
+          fora=$(git status --porcelain -- . ':!dados')
+          if [ -n "$fora" ]; then echo "$fora"; exit 1; fi
+      - run: python -m painel construir
+      - name: Conferir e guardar os dados
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git add dados
+          python tools/checar_saida.py
+          if git diff --cached --quiet; then echo "nada novo"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "dados: $(date -u +%F)"
+          git push "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+  publicar:
+    needs: coletar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+  avisar:
+    needs: [coletar, publicar]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Falhar aqui faz o GitHub avisar por e-mail; o site já foi publicado com os últimos dados bons
+        env:
+          FALHAS: ${{ needs.coletar.outputs.falhas }}
+        run: |
+          if [ -n "$FALHAS" ]; then echo "fontes que falharam: $FALHAS"; exit 1; fi

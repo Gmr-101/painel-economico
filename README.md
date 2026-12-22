@@ -13,3 +13,15 @@ recomendação de investimento.
 | `python -m painel coletar --fonte bcb` | Busca os dados de uma fonte aprovada |
 | `python -m painel construir` | Calcula e gera os arquivos do site |
 | `python tools/checar_saida.py` | Procura chaves, e-mails e caminhos pessoais antes de um envio |
+| `node --test tests/*.test.mjs` | Roda os testes das páginas |
+| `python -m http.server 8765 --directory site` | Abre o site neste computador, em http://localhost:8765 |
+
+## Rotina
+
+O fluxo `diario` roda todo dia às 09:17 de São Paulo: testa, busca os dados, calcula e publica. Uma fonte que
+falha não para as outras; o site mantém o último dado bom e marca o que ficou atrasado.
+
+## Dados e licenças
+
+Cada série tem fonte, licença e atribuição em `config/catalogo.json`. Séries sem autorização confirmada não são
+publicadas. O código usa a licença MIT; uPlot é MIT e a fonte Inter é OFL.
