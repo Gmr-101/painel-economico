@@ -1,0 +1,157 @@
+{
+ "cdi": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-12-21"
+ },
+ "commodities_br": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-11-01"
+ },
+ "concessoes": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-10-01"
+ },
+ "conta_corrente": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-11-01"
+ },
+ "credito_direcionado": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-10-01"
+ },
+ "credito_livre": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-10-01"
+ },
+ "credito_pib": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-10-01"
+ },
+ "credito_total": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-10-01"
+ },
+ "dbgg": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-10-01"
+ },
+ "dlsp": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-10-01"
+ },
+ "dolar": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-12-21"
+ },
+ "dolar_mensal": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-11-01"
+ },
+ "ibc_br": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-10-01"
+ },
+ "icc": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-12-01"
+ },
+ "idp": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-11-01"
+ },
+ "inadimplencia": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-10-01"
+ },
+ "ipca_12m": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-11-01"
+ },
+ "ipca_difusao": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-11-01"
+ },
+ "ipca_mensal": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-11-01"
+ },
+ "ipca_servicos": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-11-01"
+ },
+ "juros_nominais": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-10-01"
+ },
+ "m2_br": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-10-01"
+ },
+ "nucleo_dp": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-11-01"
+ },
+ "nucleo_ex2": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-11-01"
+ },
+ "nucleo_ma": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-11-01"
+ },
+ "nucleo_ma_s": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-11-01"
+ },
+ "primario": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-10-01"
+ },
+ "reservas": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-12-21"
+ },
+ "selic_mensal": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-12-01"
+ },
+ "selic_meta": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-12-22"
+ },
+ "spread": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-10-01"
+ }
+}

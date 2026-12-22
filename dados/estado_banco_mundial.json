@@ -1,0 +1,17 @@
+{
+ "cobre": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-11-01"
+ },
+ "commodities_mundo": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-11-01"
+ },
+ "petroleo": {
+  "erro": null,
+  "ultima_coleta": "2026-12-22",
+  "ultima_data": "2026-11-01"
+ }
+}
