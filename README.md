@@ -18,7 +18,7 @@ recomendação de investimento.
 
 ## Rotina
 
-O fluxo `diario` roda todo dia às 09:17 de São Paulo: testa, busca os dados, calcula e publica. Uma fonte que
+Depois do lançamento, o fluxo `diario` roda todo dia às 09:17 de São Paulo: testa, busca os dados, calcula e publica. Uma fonte que
 falha não para as outras; o site mantém o último dado bom e marca o que ficou atrasado.
 
 ## Dados e licenças
