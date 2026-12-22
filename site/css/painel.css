@@ -43,6 +43,17 @@ button, select { font: 400 .875rem/1.2 Inter, system-ui, sans-serif; color: var(
 button { cursor: pointer; }
 button[aria-pressed="true"] { background: var(--texto); color: var(--fundo); border-color: var(--texto); }
 
+.ajustes { display: flex; gap: 8px; }
+.par { display: flex; }
+.par button + button { margin-left: -1px; }
+.ajustes button { padding: 9px; min-width: 38px; }
+.icone { display: grid; place-items: center; }
+.icone svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+:root[data-cor="escuro"] .lua, :root:not([data-cor="escuro"]) .sol { display: none; }
+:root:not([data-moeda="usd"]) .so-usd { display: none; }
+.so-usd { margin: -24px 0 36px; }
+:root[data-idioma="en"]:not([data-pronto]) body { visibility: hidden; }
+
 .abertura { padding: 28px 0 20px; }
 .abertura .nota { margin-top: 8px; }
 .lados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
@@ -107,7 +118,8 @@ details { margin: 16px 0; } summary { cursor: pointer; padding: 6px 0; }
 @media (max-width: 860px) { .curvas { grid-template-columns: 1fr; } .canais { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 720px) {
   main, .topo, .rodape { padding-left: 16px; padding-right: 16px; }
-  .topo { gap: 8px 16px; }
+  .topo { gap: 8px 12px; }
+  .ajustes { gap: 6px; }
   .topo nav { order: 3; width: 100%; }
   .abertura { padding: 12px 0 16px; }
   .resumos { gap: 0 20px; }

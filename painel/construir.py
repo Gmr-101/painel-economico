@@ -16,6 +16,10 @@ from painel.sinais import MINIMO_DE_SINAIS, SINAIS, Dados, atrasado, atual, hist
 MINI = 36  # meses no minigráfico
 VARIAS_COLUNAS = {"curva_br", "bancos_centrais"}
 CASAS = 6
+# Séries em reais que também saem em dólar. O rendimento fica fora: já vem sem a inflação.
+EM_DOLAR = {"bolsa_br": "índice em US$", "commodities_br": "índice em US$", "m2_br": "US$ mil",
+            "concessoes": "US$ milhões", "credito_total": "US$ milhões", "credito_livre": "US$ milhões",
+            "credito_direcionado": "US$ milhões"}
 FONTES = {"bcb": "Banco Central do Brasil", "focus": "Boletim Focus", "sidra": "IBGE",
           "tesouro": "Tesouro Nacional", "bis": "BIS", "ocde": "OCDE", "tesouro_eua": "Tesouro dos EUA",
           "bls": "BLS, dos EUA", "census": "Census, dos EUA", "ofr": "OFR, dos EUA", "eurostat": "Eurostat",
@@ -82,6 +86,17 @@ def _falhas(catalogo: dict[str, Serie], estado: dict | None, hoje: date) -> list
     return saida
 
 
+def _em_dolar(id: str, dados: Dados) -> dict:
+    """Cada mês dividido pelo dólar médio do próprio mês. Mês sem dólar publicado fica de fora."""
+    if id not in EM_DOLAR:
+        return {}
+    dolar = {d[:7]: v for d, v in dados("dolar_mensal").items()}
+    pontos = {d: round(v / dolar[d[:7]], CASAS) for d, v in dados(id).items() if d[:7] in dolar}
+    if not pontos:
+        return {}
+    return {"usd": {"unidade": EM_DOLAR[id], "datas": list(pontos), "valores": list(pontos.values()), "ultima": max(pontos)}}
+
+
 def _serie(s: Serie, pontos: dict[str, float], hoje: date, estado: dict | None) -> dict:
     ultima = max(pontos, default=None)
     proxima = None
@@ -123,7 +138,7 @@ def construir(catalogo: dict[str, Serie], ler: Dados, hoje: date, pasta: Path,
         "curvas.json": curvas(dados, hoje),
         "bancos_centrais.json": bancos_centrais(dados),
         "comparacao.json": comparar(historico("brasil", montados, hoje)) | {"recessoes": RECESSOES},
-        **{f"series/{s.id}.json": _serie(s, dados(s.id), hoje, estado) for s in simples},
+        **{f"series/{s.id}.json": _serie(s, dados(s.id), hoje, estado) | _em_dolar(s.id, dados) for s in simples},
     }
     pasta = Path(pasta)
     (pasta / "series").mkdir(parents=True, exist_ok=True)

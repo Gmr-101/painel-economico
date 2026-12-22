@@ -21,6 +21,11 @@ recomendação de investimento.
 O fluxo `diario` roda todo dia às 09:17 de São Paulo: testa, busca os dados, calcula e publica. Uma fonte que
 falha é tentada de novo e não para as outras; o site mantém o último dado bom e marca o que ficou atrasado.
 
+## Idioma e moeda
+
+O link aceita `?lang=en` e `?moeda=usd`. Os textos em inglês ficam em `site/textos/en.json`, com o texto em português como chave;
+os testes impedem que um texto saia sem tradução. Em dólar, cada mês usa o dólar médio do próprio mês. Os sinais não mudam com a moeda.
+
 ## Dados e licenças
 
 Cada série tem fonte, licença e atribuição em `config/catalogo.json`. Séries sem autorização confirmada não são

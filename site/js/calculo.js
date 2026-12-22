@@ -1,3 +1,5 @@
+import { atribuicao, idioma, t } from "./idioma.js";
+
 /** Mantém os últimos `anos` até o último dado; 0 mantém tudo. */
 export function recortar(datas, valores, anos) {
   if (!anos || !datas.length) return { datas, valores };
@@ -22,8 +24,14 @@ export function alinhar(a, b) {
 }
 
 export function paraCsv(s) {
-  const linhas = s.datas.map((d, i) => `${d};${String(s.valores[i]).replace(".", ",")}\n`).join("");
-  return `# ${s.nome} (${s.unidade}). Fonte: ${s.atribuicao}, ${s.link}\ndata;valor\n${linhas}`;
+  const en = idioma === "en";
+  const linhas = s.datas.map((d, i) => (en ? `${d},${s.valores[i]}\n` : `${d};${String(s.valores[i]).replace(".", ",")}\n`)).join("");
+  return `# ${t(s.nome)} (${t(s.unidade)}). ${t("Fonte")}: ${atribuicao(s.atribuicao)}, ${s.link}\n${en ? "date,value" : "data;valor"}\n${linhas}`;
+}
+
+/** A série na moeda pedida. Só as que têm versão em dólar mudam. */
+export function naMoeda(s, moeda) {
+  return moeda === "usd" && s.usd ? { ...s, ...s.usd, convertida: true } : s;
 }
 
 export function idValido(id, ids) {
@@ -31,9 +39,10 @@ export function idValido(id, ids) {
 }
 
 export function regraEmTexto(regra) {
-  if (regra === "positivo") return "Melhora quando a média de três meses está acima de zero.";
-  const lado = regra === "sobe" ? "maior" : "menor";
-  return `Melhora quando a média dos últimos três meses é ${lado} que a de seis meses antes.`;
+  if (regra === "positivo") return t("Melhora quando a média de três meses está acima de zero.");
+  return regra === "sobe"
+    ? t("Melhora quando a média dos últimos três meses é maior que a de seis meses antes.")
+    : t("Melhora quando a média dos últimos três meses é menor que a de seis meses antes.");
 }
 
 const NA_PAGINA_DE_JUROS = { curva_br: "curvas", bancos_centrais: "bancos" };

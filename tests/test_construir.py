@@ -141,3 +141,28 @@ def test_sem_falhas(tmp_path):
     cat = carregar()
     construir(cat, pontos, HOJE, tmp_path, {i: {"ultima_coleta": "2026-12-21", "erro": None} for i in cat})
     assert json.loads((tmp_path / "inicio.json").read_text(encoding="utf-8"))["falhas"] == []
+
+
+CONVERTIDAS = {"bolsa_br": "índice em US$", "commodities_br": "índice em US$", "m2_br": "US$ mil",
+               **dict.fromkeys(("concessoes", "credito_total", "credito_livre", "credito_direcionado"), "US$ milhões")}
+
+
+def test_dolar_usa_a_media_de_cada_mes(montar):
+    cambio = {"2026-09-01": 5.0, "2026-10-01": 4.0}
+    reais = {"2026-08-01": 100.0, "2026-09-01": 100.0, "2026-10-01": 100.0, "2026-11-01": 100.0}
+    a = montar(lambda id: cambio if id == "dolar_mensal" else reais if id in CONVERTIDAS else pontos(id))
+    for id, unidade in CONVERTIDAS.items():
+        s = json.loads(a[f"series/{id}.json"])
+        assert s["usd"] == {"unidade": unidade, "datas": ["2026-09-01", "2026-10-01"], "valores": [20.0, 25.0], "ultima": "2026-10-01"}
+        assert len(s["valores"]) == 4 and s["ultima"] == "2026-11-01"
+
+
+def test_so_as_sete_series_em_reais_tem_dolar(montar):
+    a = montar()
+    com = {json.loads(t)["id"] for n, t in a.items() if n.startswith("series/") and "usd" in json.loads(t)}
+    assert com == set(CONVERTIDAS)
+
+
+def test_sem_licenca_ou_sem_cambio_nao_ha_dolar(montar):
+    assert "usd" not in json.loads(montar(m2_br="confirmar")["series/m2_br.json"])
+    assert "usd" not in json.loads(montar(dolar_mensal="confirmar")["series/m2_br.json"])

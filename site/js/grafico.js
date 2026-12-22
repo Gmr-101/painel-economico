@@ -1,6 +1,7 @@
 import uPlot from "../vendor/uplot/uPlot.esm.js";
 import { el } from "./dados.js";
-import { data, dataDe, marcas, numero, valor } from "./formato.js";
+import { data, dataDe, marcas, mes, numero, valor } from "./formato.js";
+import { idioma, t } from "./idioma.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const redesenhar = new Set();
@@ -79,10 +80,11 @@ function eixos(formatarX, formatarY, larguraY = 58) {
 /** Linha no tempo. faixas: [["2008-10", "2009-03"], ...] ficam sombreadas. */
 export function linha({ nome, datas, valores, unidade, frequencia = "mensal", alto = false, grupo = null, faixas = [], limites = null, guias = [] }) {
   const caixa = el("div", { classe: alto ? "grafico alto" : "grafico", role: "group" });
-  if (!datas.length) return el("p", { classe: "nota" }, "Sem dados para este período.");
+  if (!datas.length) return el("p", { classe: "nota" }, t("Sem dados para este período."));
   const n = datas.length - 1;
   caixa.setAttribute("aria-label",
-    `${nome}, de ${dataDe(datas[0], frequencia)} a ${dataDe(datas[n], frequencia)}. Último valor: ${valor(valores[n], unidade)}. Use as setas para percorrer.`);
+    t("{nome}, de {inicio} a {fim}. Último valor: {valor}. Use as setas para percorrer.", {
+      nome, inicio: dataDe(datas[0], frequencia), fim: dataDe(datas[n], frequencia), valor: valor(valores[n], unidade) }));
   const x = datas.map(segundos);
   const ano = 365 * 86400;
   const longo = x[n] - x[0] > 4 * ano;
@@ -117,7 +119,7 @@ export function linha({ nome, datas, valores, unidade, frequencia = "mensal", al
     axes: eixos(
       (u, xs) => xs.map((s) => {
         const d = new Date(s * 1000);
-        return longo ? String(d.getUTCFullYear()) : data(d.toISOString()).slice(3);
+        return longo ? String(d.getUTCFullYear()) : idioma === "en" ? mes(d.toISOString()) : data(d.toISOString()).slice(3);
       }),
       (u, v) => marcas(v, unidade), 66)
       .map((e, i) => (i || !longo ? e : { ...e, incrs: [1, 2, 5, 10, 25].map((a) => a * ano) })),
@@ -128,9 +130,9 @@ export function linha({ nome, datas, valores, unidade, frequencia = "mensal", al
 }
 
 const QUANDO = [
-  { id: "hoje", nome: "Hoje", cor: "texto", largura: 2.5 },
-  { id: "mes", nome: "Há 1 mês", cor: "meio", largura: 2 },
-  { id: "ano", nome: "Há 1 ano", cor: "meio", largura: 2, tracos: [5, 4] },
+  { id: "hoje", nome: t("Hoje"), cor: "texto", largura: 2.5 },
+  { id: "mes", nome: t("Há 1 mês"), cor: "meio", largura: 2 },
+  { id: "ano", nome: t("Há 1 ano"), cor: "meio", largura: 2, tracos: [5, 4] },
 ];
 
 export function legendaDaCurva() {
@@ -150,8 +152,9 @@ export function curva({ nome, pontos }) {
   const caixa = el("div", { classe: "grafico", role: "group" });
   const x = pontos.map((p) => p.prazo);
   const series = QUANDO.map((q) => pontos.map((p) => p[q.id]?.taxa ?? null));
-  if (series[0].every((v) => v === null)) return el("p", { classe: "nota" }, "Sem dados recentes.");
-  caixa.setAttribute("aria-label", `${nome}. Hoje: ${pontos.map((p) => `${p.prazo} anos, ${numero(p.hoje?.taxa, 2)}%`).join("; ")}.`);
+  if (series[0].every((v) => v === null)) return el("p", { classe: "nota" }, t("Sem dados recentes."));
+  caixa.setAttribute("aria-label", t("{nome}. Hoje: {pontos}.", {
+    nome: t(nome), pontos: pontos.map((p) => `${t("{n} anos", { n: p.prazo })}, ${numero(p.hoje?.taxa, 2)}%`).join("; ") }));
   montar(caixa, (largura) => new uPlot({
     width: largura, height: 180, padding: [10, 14, 0, 0], legend: { show: false },
     cursor: { y: false, drag: { x: false, y: false }, points: { size: 9 } },
@@ -159,7 +162,7 @@ export function curva({ nome, pontos }) {
     axes: eixos((u, m) => m.map(String), (u, v) => marcas(v, "%"), 52)
       .map((e, i) => (i ? e : { ...e, splits: () => x })),
     series: [{}, ...QUANDO.map((q) => ({ stroke: cor(q.cor), width: q.largura, dash: q.tracos, spanGaps: true, points: { show: true, size: 8, fill: cor(q.cor) } }))],
-    plugins: [comDica((i) => [el("div", {}, `${x[i]} anos`), ...QUANDO.map((q, s) => el("div", {}, el("b", {}, series[s][i] === null ? "sem dado" : `${numero(series[s][i], 2)}%`), ` ${q.nome}`))])],
+    plugins: [comDica((i) => [el("div", {}, t("{n} anos", { n: x[i] })), ...QUANDO.map((q, s) => el("div", {}, el("b", {}, series[s][i] === null ? t("sem dado") : `${numero(series[s][i], 2)}%`), ` ${q.nome}`))])],
   }, [x, ...series], caixa), x.length);
   return caixa;
 }

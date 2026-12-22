@@ -1,3 +1,5 @@
+import { t } from "./idioma.js";
+
 const guardados = new Map();
 
 export function ler(nome) {
@@ -25,18 +27,18 @@ export function el(marca, atributos = {}, ...filhos) {
 
 export function falhou(onde, erro) {
   console.error(erro);
-  onde.replaceChildren(el("p", { role: "alert" }, "Não foi possível carregar os dados. Recarregue a página em alguns minutos."));
+  onde.replaceChildren(el("p", { role: "alert" }, t("Não foi possível carregar os dados. Recarregue a página em alguns minutos.")));
 }
 
 export const TEMAS = {
-  atividade: "Atividade", inflacao: "Inflação", juros: "Juros", credito: "Crédito e moeda",
-  fiscal: "Fiscal", trabalho: "Trabalho", cambio: "Câmbio e commodities",
+  atividade: t("Atividade"), inflacao: t("Inflação"), juros: t("Juros"), credito: t("Crédito e moeda"),
+  fiscal: t("Fiscal"), trabalho: t("Trabalho"), cambio: t("Câmbio e commodities"),
 };
-export const LADOS = { brasil: "Brasil", mundo: "Mundo" };
+export const LADOS = { brasil: t("Brasil"), mundo: t("Mundo") };
 
-export function tabela(cabecalho, linhas, nome) {
-  const celula = (t, marca) => (c, i) => el(t, { classe: cabecalho[i].n ? "n" : null, scope: marca }, c);
-  return el("div", { classe: "rolagem", tabindex: "0", role: "region", "aria-label": nome },
+export function tabela(cabecalho, linhas, titulo) {
+  const celula = (nome, marca) => (c, i) => el(nome, { classe: cabecalho[i].n ? "n" : null, scope: marca }, c);
+  return el("div", { classe: "rolagem", tabindex: "0", role: "region", "aria-label": titulo },
     el("table", {},
       el("thead", {}, el("tr", {}, cabecalho.map((c) => c.t).map(celula("th", "col")))),
       el("tbody", {}, linhas.map((l) => el("tr", {}, l.map(celula("td")))))));
