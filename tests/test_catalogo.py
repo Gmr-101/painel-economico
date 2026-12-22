@@ -42,3 +42,12 @@ def test_recusa_entrada_invalida(tmp_path, campo, valor):
     arq.write_text(json.dumps([entrada]), encoding="utf-8")
     with pytest.raises(ValueError):
         carregar(arq)
+
+
+def test_series_da_ocde_citam_o_conjunto_de_dados():
+    """Os termos da OCDE pedem o nome do conjunto e o endereço na atribuição."""
+    ocde = [s for s in carregar().values() if "OCDE" in s.atribuicao]
+    assert len(ocde) == 5
+    for s in ocde:
+        assert "Main Economic Indicators: " in s.atribuicao and "https://data-explorer.oecd.org/" in s.atribuicao
+        assert s.codigo["fred"] in s.atribuicao
