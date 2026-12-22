@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Para onde apontam os sinais econômicos do Brasil e do mundo, lado a lado.">
+<title>Indicador | Painel Econômico</title>
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/uplot/uPlot.min.css">
+<link rel="stylesheet" href="css/painel.css">
+<script src="js/cor.js"></script>
+<script type="module" src="js/indicador.js"></script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header class="topo">
+  <a class="marca" href="index.html">Painel Econômico</a>
+  <nav aria-label="Principal">
+    <a href="index.html">Início</a>
+    <a href="tema.html">Temas</a>
+    <a href="metodo.html">Método</a>
+  </nav>
+  <button type="button" id="cor">Cores</button>
+</header>
+<main id="conteudo">
+<div class="abertura">
+  <p class="nota"><a id="volta" href="tema.html">Temas</a></p>
+  <h1 id="titulo">Indicador</h1>
+</div>
+<div id="corpo"></div>
+</main>
+<footer class="rodape">
+  <p>Conteúdo informativo. Descreve dados econômicos e não é recomendação de investimento.</p>
+  <p lang="en">This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.</p>
+  <p><a href="metodo.html#fontes">Fontes e licenças</a> · <a href="https://fred.stlouisfed.org/docs/api/terms_of_use.html" rel="noreferrer">Termos do FRED</a></p>
+</footer>
+</body>
+</html>

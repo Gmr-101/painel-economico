@@ -11,7 +11,7 @@ from painel.comparacao import RECESSOES, comparar
 from painel.curvas import bancos_centrais, curvas
 from painel.mensal import para_mensal, rotulo
 from painel.pressoes import fatos, pressoes
-from painel.sinais import SINAIS, Dados, atrasado, atual, historico, montar, resumo
+from painel.sinais import MINIMO_DE_SINAIS, SINAIS, Dados, atrasado, atual, historico, montar, resumo
 
 MINI = 36  # meses no minigráfico
 VARIAS_COLUNAS = {"curva_br", "bancos_centrais"}
@@ -36,13 +36,18 @@ def _regiao(regiao, montados, dados: Dados, catalogo, hoje: date) -> dict:
         sinais.append({
             "id": s.id, "nome": s.nome, "regra": s.regra, "series": [i.split("__")[0] for i in s.series],
             "direcao": achado[1] if achado else None, "data": rotulo(achado[0]) if achado else None,
-            "atrasado": tarde, "mini": _mini({k: v for k, v in m.items() if k <= este_mes}),
+            "atrasado": tarde, "publicado": all(catalogo[i.split("__")[0]].publicavel for i in s.series),
+            "mini": _mini({k: v for k, v in m.items() if k <= este_mes}),
         })
+    # O histórico supõe a demora normal de cada fonte; no mês atual vale o que já foi publicado, como no resumo.
+    passado = [[rotulo(k), *resto] for k, *resto in historico(regiao, montados, hoje) if k < este_mes]
+    if len(contam) >= MINIMO_DE_SINAIS:
+        passado.append([rotulo(este_mes), contam.count(1), contam.count(-1), len(contam)])
     return {
         "resumo": resumo(contam), "melhorando": contam.count(1), "piorando": contam.count(-1), "validos": len(contam),
         "parcial": parcial, "sinais": sinais,
         "fatos": fatos(regiao, dados, catalogo, hoje), "pressoes": pressoes(regiao, dados, catalogo, hoje),
-        "historico": [[rotulo(k), *resto] for k, *resto in historico(regiao, montados, hoje)],
+        "historico": passado,
     }
 
 
@@ -91,6 +96,8 @@ def construir(catalogo: dict[str, Serie], ler: Dados, hoje: date, pasta: Path) -
     arquivos = {
         "inicio.json": {"atualizado": hoje.isoformat(), "regioes": regioes, "canais": _canais(montados, dados)},
         "temas.json": temas,
+        "fontes.json": [{c: getattr(s, c) for c in ("id", "nome", "regiao", "tema", "atribuicao", "link", "publicavel")}
+                        for s in catalogo.values()],
         "curvas.json": curvas(dados, hoje),
         "bancos_centrais.json": bancos_centrais(dados),
         "comparacao.json": comparar(historico("brasil", montados, hoje)) | {"recessoes": RECESSOES},

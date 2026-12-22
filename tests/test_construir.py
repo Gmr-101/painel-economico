@@ -40,7 +40,7 @@ def test_inicio(montar):
     br = d["regioes"]["brasil"]
     assert len(br["sinais"]) == 9 and br["validos"] == 9
     assert br["melhorando"] == sum(s["direcao"] == 1 for s in br["sinais"])
-    assert set(br["sinais"][0]) == {"id", "nome", "regra", "direcao", "data", "atrasado", "mini", "series"}
+    assert set(br["sinais"][0]) == {"id", "nome", "regra", "direcao", "data", "atrasado", "publicado", "mini", "series"}
     assert len(br["pressoes"]) == 5 and len(br["fatos"]) == 3
     assert {c["id"] for c in d["canais"]} == {"dolar", "diferencial", "commodities_usd", "china"}
 
@@ -51,7 +51,7 @@ def test_licenca_nao_confirmada_nao_publica_valores(montar):
         s = json.loads(a["series/icc.json"])
         assert s["datas"] == [] and s["valores"] == [] and s["publicavel"] is False
         sinal = next(x for x in json.loads(a["inicio.json"])["regioes"]["brasil"]["sinais"] if x["id"] == "icc")
-        assert sinal["direcao"] is None and sinal["mini"] == []
+        assert sinal["direcao"] is None and sinal["mini"] == [] and sinal["publicado"] is False
         assert json.loads(a["inicio.json"])["regioes"]["brasil"]["validos"] == 8
 
 
@@ -106,3 +106,18 @@ def test_nao_apaga_a_pasta(tmp_path, monkeypatch):
     construir(carregar(), pontos, HOJE, tmp_path)
     monkeypatch.setattr("os.rmdir", bloqueado)
     construir(carregar(), pontos, HOJE, tmp_path)
+
+
+def test_fontes_lista_todas_as_series(montar):
+    f = json.loads(montar(icc="confirmar")["fontes.json"])
+    assert len(f) == len(carregar())
+    icc = next(x for x in f if x["id"] == "icc")
+    assert set(icc) == {"id", "nome", "regiao", "tema", "atribuicao", "link", "publicavel"} and icc["publicavel"] is False
+
+
+def test_ultimo_ponto_do_historico_e_a_contagem_do_topo(montar):
+    """Um sinal com demora de um mês ainda não teria dezembro; o ponto do mês atual usa o que já saiu."""
+    ate_out = lambda id: {d: v for d, v in pontos(id).items() if d < "2026-11"} if id == "m2_br" else pontos(id)
+    br = json.loads(montar(ate_out)["inicio.json"])["regioes"]["brasil"]
+    assert br["historico"][-1] == ["2026-12", br["melhorando"], br["piorando"], br["validos"]]
+    assert br["historico"][-2][0] == "2026-11"

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Para onde apontam os sinais econômicos do Brasil e do mundo, lado a lado.">
+<title>Método | Painel Econômico</title>
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/uplot/uPlot.min.css">
+<link rel="stylesheet" href="css/painel.css">
+<script src="js/cor.js"></script>
+<script type="module" src="js/metodo.js"></script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header class="topo">
+  <a class="marca" href="index.html">Painel Econômico</a>
+  <nav aria-label="Principal">
+    <a href="index.html">Início</a>
+    <a href="tema.html">Temas</a>
+    <a href="metodo.html" aria-current="page">Método</a>
+  </nav>
+  <button type="button" id="cor">Cores</button>
+</header>
+<main id="conteudo">
+<div class="abertura"><h1>Método</h1>
+<p class="nota">O que os números significam, como são calculados e onde podem falhar.</p></div>
+<section class="texto">
+  <h2>O que o painel mostra</h2>
+  <p>Nove sinais do Brasil e nove do mundo. Cada um está melhorando, piorando ou estável. “Melhorando” quer dizer mais favorável à atividade econômica. Não é um julgamento sobre nenhum investimento.</p>
+  <p>Na maioria dos sinais, a média dos últimos três meses é comparada com a média de três meses, seis meses antes. A curva de juros dos EUA é diferente: melhora quando está acima de zero.</p>
+  <h2>Como a frase de resumo é escolhida</h2>
+  <div class="rolagem" tabindex="0" role="region" aria-label="Regra do resumo"><table><thead><tr><th>Sinais com dados atuais</th><th>Texto</th></tr></thead><tbody>
+  <tr><td>Dois terços ou mais melhorando</td><td>Predominam melhoras</td></tr>
+  <tr><td>Dois terços ou mais piorando</td><td>Predominam pioras</td></tr>
+  <tr><td>Outros casos</td><td>Sinais mistos</td></tr>
+  <tr><td>Menos de seis sinais</td><td>Dados insuficientes</td></tr></tbody></table></div>
+  <p>Todos os sinais têm o mesmo peso. Brasil e mundo nunca são somados. Um sinal com dado atrasado aparece na lista, mas não entra na contagem.</p>
+  <h2 id="regras">Regra de cada sinal</h2>
+  <div id="regras-lista"></div>
+  <h2>Pressões</h2>
+  <p>Os medidores de pressão explicam o ambiente e não entram na contagem dos sinais. A seta para cima indica mais pressão. Mudanças pequenas aparecem como estáveis.</p>
+  <h2 id="fgv">Comparação com as recessões da FGV</h2>
+  <p>O CODACE, comitê da FGV, define quando o Brasil esteve em recessão. A tabela mostra o que os sinais do Brasil diziam nesses períodos, com acertos e erros.</p>
+  <div id="fgv-corpo"></div>
+  <h2>Limites</h2>
+  <ul>
+    <li>Estes sinais mostram direção; não preveem recessões.</li>
+    <li>Quatro recessões são poucas para provar uma regra.</li>
+    <li>O histórico usa os dados revisados de hoje. Quem olhasse na época veria números um pouco diferentes.</li>
+    <li>O histórico considera a demora normal de publicação de cada dado.</li>
+    <li>Uma mudança em um único sinal pode mudar a frase. Por isso a contagem aparece sempre ao lado.</li>
+    <li>A Alemanha representa a Europa, porque o índice da zona do euro deixou de ser publicado nessa forma em 2022.</li>
+  </ul>
+  <h2 id="fontes">Fontes e licenças</h2>
+  <p>Os dados do Banco Central do Brasil e do Tesouro Transparente usam a licença aberta ODbL. Os dados derivados deles seguem a mesma licença.</p>
+  <div id="fontes-lista"></div>
+</section>
+</main>
+<footer class="rodape">
+  <p>Conteúdo informativo. Descreve dados econômicos e não é recomendação de investimento.</p>
+  <p lang="en">This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.</p>
+  <p><a href="metodo.html#fontes">Fontes e licenças</a> · <a href="https://fred.stlouisfed.org/docs/api/terms_of_use.html" rel="noreferrer">Termos do FRED</a></p>
+</footer>
+</body>
+</html>
