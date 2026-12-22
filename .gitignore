@@ -1,0 +1,6 @@
+docs/
+site/dados/
+__pycache__/
+.pytest_cache/
+.env*
+.superpowers/
