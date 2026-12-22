@@ -56,3 +56,10 @@ def test_le_o_que_vai_ser_enviado_e_nao_o_arquivo_aberto(tmp_path, monkeypatch):
     git("commit", "-qm", "y")
     assert verificar(dict(do_indice())) == []
     assert any(verificar({c: t}) for c, t in do_historico())
+
+
+def test_estado_de_cada_fonte_pode_sair():
+    """O nome vem da fonte; um nome novo não pode travar a publicação, e um desconhecido não pode passar."""
+    from painel.armazem import LEITORES
+    assert verificar({f"dados/estado_{f}.json": "{}" for f in LEITORES}) == []
+    assert verificar({"dados/estado_carteira.json": "{}"}) and verificar({"dados/estado_.json": "{}"})

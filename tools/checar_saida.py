@@ -15,11 +15,13 @@ EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PASTA_PESSOAL = re.compile(r"[a-z]:[\\/]+Users[\\/]|/(?:home|Users)/\w", re.I)
 
 CATALOGO = Path(__file__).parent.parent / "config" / "catalogo.json"
-PUBLICAVEIS = {s["id"] for s in json.loads(CATALOGO.read_text(encoding="utf-8")) if s["licenca"] in ("publicar", "citar")}
+SERIES = json.loads(CATALOGO.read_text(encoding="utf-8"))
+PUBLICAVEIS = {s["id"] for s in SERIES if s["licenca"] in ("publicar", "citar")}
+ESTADOS = {f"estado_{s['fonte']}.json" for s in SERIES}
 
 
 def _dado_permitido(nome: str) -> bool:
-    if re.fullmatch(r"estado_[a-z]+\.json", nome):
+    if nome in ESTADOS:
         return True
     return nome.endswith(".csv") and nome[:-4].split("__")[0] in PUBLICAVEIS
 
