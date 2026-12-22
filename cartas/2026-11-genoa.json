@@ -1,0 +1,91 @@
+{
+  "gestora": "Genoa",
+  "fundo": "",
+  "mes": "2026-11",
+  "link": "https://www.genoacapital.com.br/docs/CartaMensalGenoaCapital_Nov26.pdf",
+  "lida_em": "2026-12-22",
+  "brasil": "negativo",
+  "mundo": "cauteloso",
+  "resumo": {
+    "pt": "A Genoa projeta recessão no Brasil em 2027, com queda de 0,3% do PIB, e inflação perto de 6%. Considera a proposta fiscal de dezembro insuficiente para estabilizar a dívida e espera a Selic em 13,75% por bastante tempo. Uma recessão mais funda poderia abrir espaço para cortes. No exterior, vê os Estados Unidos fortes, mais altas de juros e dólar forte, ruim para moedas emergentes.",
+    "en": "Genoa projects a recession in Brazil in 2027, with GDP down 0.3%, and inflation near 6%. It finds the December fiscal proposal too small to stabilize the debt and expects the Selic to stay at 13.75% for a long time. A deeper recession could open room for cuts. Abroad, it sees a strong US, more rate hikes and a strong dollar, which hurts emerging currencies."
+  },
+  "leitura": {
+    "pt": "É a carta mais dura com a economia brasileira entre as lidas até agora. Mesmo assim, o fundo de ações Arpa aumentou um pouco a exposição ao Brasil, porque a escolha do ministro da Fazenda reduziu o risco percebido. O tom é negativo; a carteira, um pouco menos. O Arpa vinha de uma queda de 15,64% em outubro.",
+    "en": "This is the harshest letter on the Brazilian economy among those read so far. Even so, its Arpa equity fund slightly raised its exposure to Brazil, because the choice of finance minister lowered the perceived risk. The tone is negative; the portfolio, a little less so. Arpa was coming off a 15.64% drop in October."
+  },
+  "temas": [
+    {
+      "tema": {
+        "pt": "Contas públicas do Brasil",
+        "en": "Brazil's public finances"
+      },
+      "sentimento": "negativo",
+      "posicao": {
+        "pt": "Não informa posição",
+        "en": "Gives no position"
+      },
+      "pagina": 2
+    },
+    {
+      "tema": {
+        "pt": "Crescimento do Brasil",
+        "en": "Brazilian growth"
+      },
+      "sentimento": "negativo",
+      "posicao": {
+        "pt": "Não informa posição",
+        "en": "Gives no position"
+      },
+      "pagina": 2
+    },
+    {
+      "tema": {
+        "pt": "Inflação do Brasil",
+        "en": "Brazilian inflation"
+      },
+      "sentimento": "negativo",
+      "posicao": {
+        "pt": "Não informa posição",
+        "en": "Gives no position"
+      },
+      "pagina": 2
+    },
+    {
+      "tema": {
+        "pt": "Bolsa brasileira",
+        "en": "Brazilian stocks"
+      },
+      "sentimento": "cauteloso",
+      "posicao": {
+        "pt": "Aumentou um pouco a exposição no fundo Arpa",
+        "en": "Slightly raised exposure in the Arpa fund"
+      },
+      "pagina": 5
+    },
+    {
+      "tema": {
+        "pt": "Bolsa americana",
+        "en": "US stocks"
+      },
+      "sentimento": "cauteloso",
+      "posicao": {
+        "pt": "Manteve exposição mais moderada",
+        "en": "Kept a more moderate exposure"
+      },
+      "pagina": 5
+    },
+    {
+      "tema": {
+        "pt": "Moedas emergentes",
+        "en": "Emerging currencies"
+      },
+      "sentimento": "negativo",
+      "posicao": {
+        "pt": "Não informa posição",
+        "en": "Gives no position"
+      },
+      "pagina": 2
+    }
+  ]
+}

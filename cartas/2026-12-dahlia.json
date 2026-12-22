@@ -1,0 +1,67 @@
+{
+  "gestora": "Dahlia",
+  "fundo": "",
+  "mes": "2026-12",
+  "link": "https://www.dahliacapital.com.br/post/entre-o-fed-e-o-fiscal",
+  "lida_em": "2026-12-22",
+  "brasil": "cauteloso",
+  "mundo": "cauteloso",
+  "resumo": {
+    "pt": "A Dahlia diz que as respostas importantes só devem vir até o fim do primeiro trimestre de 2027. No Brasil, vê economia mais fraca, inflação acima da meta e um ajuste fiscal que ainda precisa de medidas sobre as despesas obrigatórias. Nos Estados Unidos, os juros voltaram a subir, mas a queda do petróleo pode aliviar a inflação. Conclui que não é hora de grandes apostas.",
+    "en": "Dahlia says the answers that matter should only come by the end of the first quarter of 2027. In Brazil, it sees a weaker economy, inflation above target and a fiscal adjustment that still needs measures on mandatory spending. In the US, rates are rising again, but cheaper oil could ease inflation. It concludes that this is not the time for big bets."
+  },
+  "leitura": {
+    "pt": "É espera, com proteção. O fundo Total Return tem posição abaixo da média, prefere empresas que geram caixa e segue comprado em dólar contra o real. Diferente da Kinea, não zerou a bolsa brasileira; por isso ficou como cauteloso, e não negativo.",
+    "en": "This is waiting, with protection. The Total Return fund holds a below-average position, prefers companies that generate cash and stays long the dollar against the real. Unlike Kinea, it did not exit Brazilian stocks, so the reading is cautious rather than negative."
+  },
+  "temas": [
+    {
+      "tema": {
+        "pt": "Bolsa brasileira",
+        "en": "Brazilian stocks"
+      },
+      "sentimento": "cauteloso",
+      "posicao": {
+        "pt": "Prefere energia e empresas que geram caixa",
+        "en": "Prefers utilities and companies that generate cash"
+      },
+      "pagina": null
+    },
+    {
+      "tema": {
+        "pt": "Real",
+        "en": "Brazilian real"
+      },
+      "sentimento": "negativo",
+      "posicao": {
+        "pt": "Comprada em dólar",
+        "en": "Long US dollar"
+      },
+      "pagina": null
+    },
+    {
+      "tema": {
+        "pt": "Contas públicas do Brasil",
+        "en": "Brazil's public finances"
+      },
+      "sentimento": "cauteloso",
+      "posicao": {
+        "pt": "Não informa posição",
+        "en": "Gives no position"
+      },
+      "pagina": null
+    },
+    {
+      "tema": {
+        "pt": "Bolsa americana",
+        "en": "US stocks"
+      },
+      "sentimento": "positivo",
+      "posicao": {
+        "pt": "Mantém posição comprada",
+        "en": "Holds a long position"
+      },
+      "pagina": null
+    }
+  ]
+}

@@ -7,6 +7,7 @@ from pathlib import Path
 
 PASTA = Path(__file__).parent.parent / "cartas"
 SENTIMENTOS = {"positivo", "neutro", "cauteloso", "negativo"}
+SEM_OPINIAO = "sem_opiniao"  # a carta não trata desse lado
 CAMPOS = {"gestora", "fundo", "mes", "link", "lida_em", "brasil", "mundo", "resumo", "leitura", "temas"}
 LIMITE = 700  # resumo, não cópia
 
@@ -19,6 +20,8 @@ def _texto(t, limite=LIMITE) -> bool:
 def _erro(c: dict, nome: str) -> str | None:
     if set(c) != CAMPOS:
         return "campos errados"
+    if not c["gestora"]:
+        return "falta a gestora"
     if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", c["mes"]) or not nome.startswith(c["mes"] + "-"):
         return "mês errado"
     if not re.fullmatch(r"https://[\w.-]+/\S+", c["link"]):
@@ -27,14 +30,18 @@ def _erro(c: dict, nome: str) -> str | None:
         date.fromisoformat(c["lida_em"])
     except ValueError:
         return "data de leitura errada"
-    if not {c["brasil"], c["mundo"]} <= SENTIMENTOS:
+    lados = {c["brasil"], c["mundo"]}
+    if not lados <= SENTIMENTOS | {SEM_OPINIAO} or lados == {SEM_OPINIAO}:
         return "sentimento desconhecido"
     if not (_texto(c["resumo"]) and _texto(c["leitura"])):
         return "texto vazio, longo, com citação ou sem um dos idiomas"
     if not c["temas"] or not all(
             set(t) == {"tema", "sentimento", "posicao", "pagina"} and _texto(t["tema"], 80) and _texto(t["posicao"], 120)
-            and t["sentimento"] in SENTIMENTOS and isinstance(t["pagina"], int) and t["pagina"] > 0 for t in c["temas"]):
+            and t["sentimento"] in SENTIMENTOS for t in c["temas"]):
         return "tema errado"
+    paginas = [t["pagina"] for t in c["temas"]]  # texto de site não tem página: todas ou nenhuma
+    if any(p is not None for p in paginas) and not all(isinstance(p, int) and p > 0 for p in paginas):
+        return "página errada"
     return None
 
 

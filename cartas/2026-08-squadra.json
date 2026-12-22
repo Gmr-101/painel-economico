@@ -1,0 +1,67 @@
+{
+  "gestora": "Squadra",
+  "fundo": "",
+  "mes": "2026-08",
+  "link": "https://www.squadrainvest.com.br/wp-content/uploads/2026/08/Squadra_Carta_1S26.pdf",
+  "lida_em": "2026-12-22",
+  "brasil": "positivo",
+  "mundo": "sem_opiniao",
+  "resumo": {
+    "pt": "A Squadra reconhece que a economia brasileira segue difícil, mas vê empresas boas a preços muito baixos. Explica por que aposta em Equatorial, Energisa, Mercado Livre e Nubank, e diz que o mercado exagera o risco da inteligência artificial para as duas últimas. Também admite que Hapvida foi o maior erro da sua história.",
+    "en": "Squadra accepts that the Brazilian economy remains difficult, but sees good companies at very low prices. It explains why it backs Equatorial, Energisa, Mercado Livre and Nubank, and says the market overstates the risk of artificial intelligence for the last two. It also admits that Hapvida was the biggest mistake in its history."
+  },
+  "leitura": {
+    "pt": "O otimismo é com as empresas, não com a economia: a própria gestora diz que não controla quando o retorno virá. A carta vem depois de um período fraco, com o fundo Long-Biased em queda de 5,1% no primeiro semestre, e foi escrita em agosto, antes da eleição. O cenário mudou desde então.",
+    "en": "The optimism is about companies, not the economy: the manager itself says it cannot control when returns will come. The letter follows a weak period, with the Long-Biased fund down 5.1% in the first half, and was written in August, before the election. The picture has changed since."
+  },
+  "temas": [
+    {
+      "tema": {
+        "pt": "Economia do Brasil",
+        "en": "Brazilian economy"
+      },
+      "sentimento": "negativo",
+      "posicao": {
+        "pt": "Não informa posição",
+        "en": "Gives no position"
+      },
+      "pagina": 3
+    },
+    {
+      "tema": {
+        "pt": "Energia elétrica",
+        "en": "Electric utilities"
+      },
+      "sentimento": "positivo",
+      "posicao": {
+        "pt": "Equatorial e Energisa no centro da carteira",
+        "en": "Equatorial and Energisa at the core of the portfolio"
+      },
+      "pagina": 6
+    },
+    {
+      "tema": {
+        "pt": "Mercado Livre e Nubank",
+        "en": "Mercado Livre and Nubank"
+      },
+      "sentimento": "positivo",
+      "posicao": {
+        "pt": "Entre as quatro maiores posições compradas",
+        "en": "Among its four largest long positions"
+      },
+      "pagina": 8
+    },
+    {
+      "tema": {
+        "pt": "Hapvida",
+        "en": "Hapvida"
+      },
+      "sentimento": "negativo",
+      "posicao": {
+        "pt": "Hoje é 1% dos fundos",
+        "en": "Now 1% of the funds"
+      },
+      "pagina": 15
+    }
+  ]
+}

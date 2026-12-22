@@ -40,3 +40,20 @@ def test_ficha_errada_nao_sai(tmp_path, mudanca):
 
 def test_sem_cartas(tmp_path):
     assert carregar(tmp_path) == []
+
+
+def test_carta_da_casa_toda_que_so_fala_de_um_lado_e_nao_tem_paginas(tmp_path):
+    temas = [t | {"pagina": None} for t in MODELO["temas"]]
+    gravar(tmp_path, fundo="", brasil="sem_opiniao", temas=temas)
+    assert carregar(tmp_path)[0]["brasil"] == "sem_opiniao"
+
+
+@pytest.mark.parametrize("mudanca", [
+    {"brasil": "sem_opiniao", "mundo": "sem_opiniao"}, {"gestora": ""},
+    {"temas": [MODELO["temas"][0] | {"sentimento": "sem_opiniao"}]},
+    {"temas": [MODELO["temas"][0], MODELO["temas"][1] | {"pagina": None}]},
+])
+def test_excecoes_tem_limite(tmp_path, mudanca):
+    gravar(tmp_path, **mudanca)
+    with pytest.raises(ValueError, match="2026-10-kinea-sigma"):
+        carregar(tmp_path)

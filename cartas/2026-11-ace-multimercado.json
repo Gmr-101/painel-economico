@@ -1,0 +1,79 @@
+{
+  "gestora": "Ace Capital",
+  "fundo": "Multimercado",
+  "mes": "2026-11",
+  "link": "https://acecapital.com.br/wp-content/uploads/Carta-Novembro-2026.pdf",
+  "lida_em": "2026-12-22",
+  "brasil": "cauteloso",
+  "mundo": "positivo",
+  "resumo": {
+    "pt": "A Ace gostou da escolha de Luiz Carlos Trabuco para a Fazenda: vê menos risco de cenários ruins, mas espera medidas fiscais concretas. Projeta crescimento de só 0,5% e inflação de 5,25% em 2027. Se o ajuste for confiável, os juros podem cair antes. Nos Estados Unidos, vê economia forte, inflação cedendo aos poucos e juros parando em 4,5%.",
+    "en": "Ace liked the choice of Luiz Carlos Trabuco as finance minister: it sees less risk of bad outcomes, but wants concrete fiscal measures. It projects growth of only 0.5% and inflation of 5.25% in 2027. If the adjustment is credible, rates could fall sooner. In the US, it sees a strong economy, inflation easing slowly and rates stopping at 4.5%."
+  },
+  "leitura": {
+    "pt": "Melhorou de humor com o Brasil, mas não de projeção. Realizou parte do lucro depois da alta e agora aposta em corte de juros por meio de opções. Continua comprada em dólar contra o real, o que mostra que a confiança ainda é parcial. A carta não comenta a proposta fiscal de dezembro.",
+    "en": "Its mood on Brazil improved, but its projections did not. It took some profit after the rally and now bets on rate cuts through options. It still holds dollars against the real, which shows its confidence is only partial. The letter does not discuss the December fiscal proposal."
+  },
+  "temas": [
+    {
+      "tema": {
+        "pt": "Juros do Brasil",
+        "en": "Brazilian rates"
+      },
+      "sentimento": "positivo",
+      "posicao": {
+        "pt": "Reduziu a posição e passou a usar opções",
+        "en": "Cut the position and switched to options"
+      },
+      "pagina": 4
+    },
+    {
+      "tema": {
+        "pt": "Bolsa brasileira",
+        "en": "Brazilian stocks"
+      },
+      "sentimento": "neutro",
+      "posicao": {
+        "pt": "Neutra na direção, voltou a comprar empresas domésticas",
+        "en": "Neutral on direction, buying domestic companies again"
+      },
+      "pagina": 5
+    },
+    {
+      "tema": {
+        "pt": "Real",
+        "en": "Brazilian real"
+      },
+      "sentimento": "negativo",
+      "posicao": {
+        "pt": "Comprada em dólar, com mais cautela",
+        "en": "Long US dollar, with more caution"
+      },
+      "pagina": 5
+    },
+    {
+      "tema": {
+        "pt": "Bolsa americana",
+        "en": "US stocks"
+      },
+      "sentimento": "positivo",
+      "posicao": {
+        "pt": "Mantém posição comprada",
+        "en": "Holds a long position"
+      },
+      "pagina": 5
+    },
+    {
+      "tema": {
+        "pt": "Juros globais",
+        "en": "Global rates"
+      },
+      "sentimento": "positivo",
+      "posicao": {
+        "pt": "Leve posição para juros mais baixos",
+        "en": "Small position for lower rates"
+      },
+      "pagina": 5
+    }
+  ]
+}

@@ -29,7 +29,7 @@ os testes impedem que um texto saia sem tradução. Em dólar, cada mês usa o d
 ## Cartas das gestoras
 
 Cada carta é uma ficha em `cartas/`, nos dois idiomas. O texto é próprio, curto e sem citações, com link para o original. `painel/cartas.py`
-recusa ficha incompleta. O PDF da carta nunca entra no repositório, e as cartas não entram nos sinais.
+recusa ficha incompleta. Quando a carta não trata do Brasil ou do mundo, o lado fica como `sem_opiniao`. O PDF da carta nunca entra no repositório, e as cartas não entram nos sinais.
 
 ## Dados e licenças
 

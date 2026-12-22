@@ -1,0 +1,43 @@
+{
+  "gestora": "GMO",
+  "fundo": "",
+  "mes": "2026-09",
+  "link": "https://www.gmo.com/globalassets/articles/quarterly-letter/2026/gmo-quarterly-letter_3q-2026.pdf",
+  "lida_em": "2026-12-22",
+  "brasil": "sem_opiniao",
+  "mundo": "negativo",
+  "resumo": {
+    "pt": "A GMO acredita que a inteligência artificial vive uma bolha e que ela pode estourar por excesso de ações à venda, antes mesmo de a receita decepcionar. Cita a liberação de ações da SpaceX e as prováveis estreias de Anthropic e OpenAI na bolsa. Pelas suas contas, isso pode deixar o retorno da bolsa americana cerca de 20% abaixo do normal em 12 a 18 meses.",
+    "en": "GMO believes artificial intelligence is in a bubble that could burst from too many shares for sale, even before revenue disappoints. It points to the release of SpaceX shares and the likely stock market debuts of Anthropic and OpenAI. By its math, this could leave US stock returns about 20% below normal over 12 to 18 months."
+  },
+  "leitura": {
+    "pt": "É a carta mais pessimista com o mundo entre as lidas até agora. A própria GMO admite que é melhor em reconhecer bolhas do que em acertar a hora do estouro, então o alerta vale mais como risco do que como data. Transparência: a carta cita a Anthropic, criadora da inteligência artificial que fez este resumo.",
+    "en": "This is the most pessimistic letter on the world among those read so far. GMO itself admits it is better at spotting bubbles than at timing when they burst, so the warning is more useful as a risk than as a date. Disclosure: the letter mentions Anthropic, maker of the artificial intelligence that wrote this summary."
+  },
+  "temas": [
+    {
+      "tema": {
+        "pt": "Bolsa americana",
+        "en": "US stocks"
+      },
+      "sentimento": "negativo",
+      "posicao": {
+        "pt": "Não informa posição",
+        "en": "Gives no position"
+      },
+      "pagina": 7
+    },
+    {
+      "tema": {
+        "pt": "Inteligência artificial",
+        "en": "Artificial intelligence"
+      },
+      "sentimento": "negativo",
+      "posicao": {
+        "pt": "Não informa posição",
+        "en": "Gives no position"
+      },
+      "pagina": 1
+    }
+  ]
+}
