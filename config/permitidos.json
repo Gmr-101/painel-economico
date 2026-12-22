@@ -1,0 +1,8 @@
+[
+  {"host": "api.bcb.gov.br", "caminho": "/dados/serie/"},
+  {"host": "olinda.bcb.gov.br", "caminho": "/olinda/servico/Expectativas/"},
+  {"host": "apisidra.ibge.gov.br", "caminho": "/values/"},
+  {"host": "api.stlouisfed.org", "caminho": "/fred/series/observations"},
+  {"host": "www.tesourotransparente.gov.br", "caminho": "/ckan/dataset/"},
+  {"host": "stats.bis.org", "caminho": "/api/v2/data/"}
+]
