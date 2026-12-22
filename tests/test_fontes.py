@@ -25,7 +25,10 @@ def responde(*corpos):
 def test_bcb_mensal():
     b = responde([{"data": "01/10/2026", "valor": "0.14"}, {"data": "01/11/2026", "valor": "0.36"}])
     assert bcb.ler(CAT["ipca_mensal"], HOJE, b) == {"2026-10-01": 0.14, "2026-11-01": 0.36}
-    assert b.pedidos[0][0] == "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados"
+    url, params, _ = b.pedidos[0]
+    assert url == "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados"
+    # sem datas, o BCB às vezes devolve 304 vazio da própria cache; antes de 2000 há hiperinflação
+    assert params == {"formato": "json", "dataInicial": "01/01/2000", "dataFinal": "21/12/2026"}
 
 
 def test_bcb_divide_em_janelas_de_10_anos():

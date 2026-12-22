@@ -1,4 +1,5 @@
 import csv
+import io
 from collections import defaultdict
 from datetime import date
 
@@ -13,7 +14,7 @@ URL = "https://stats.bis.org/api/v2/data/dataflow/BIS/{}/1.0/M.{}"
 def ler(serie: Serie, hoje: date, buscar=rede.buscar) -> dict[str, Pontos]:
     corpo = buscar(URL.format(serie.codigo["conjunto"], "+".join(PAISES)), None,
                    {"Accept": "application/vnd.sdmx.data+csv"})
-    linhas = csv.DictReader(corpo.decode("utf-8-sig", errors="replace").splitlines())
+    linhas = csv.DictReader(io.StringIO(corpo.decode("utf-8-sig", errors="replace"), newline=""))
     if not {"REF_AREA", "TIME_PERIOD", "OBS_VALUE"} <= set(linhas.fieldnames or ()):
         raise RespostaInvalida("arquivo sem as colunas esperadas")
     saida: dict[str, Pontos] = defaultdict(dict)

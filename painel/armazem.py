@@ -1,0 +1,96 @@
+"""Confere e guarda as séries em CSV. Um lote ruim nunca substitui dados bons."""
+
+import csv
+import json
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, timedelta
+from pathlib import Path
+
+from painel.catalogo import Serie
+from painel.fontes import Pontos, bcb, bis, focus, fred, sidra, tesouro
+
+LEITORES = {"bcb": bcb.ler, "focus": focus.ler, "sidra": sidra.ler, "fred": fred.ler,
+            "tesouro": tesouro.ler, "bis": bis.ler}
+TOLERANCIA = 45
+MESES = {"mensal": 1, "trimestral": 3}
+
+
+def ler_serie(id: str, pasta: Path) -> Pontos:
+    arquivo = Path(pasta) / f"{id}.csv"
+    if not arquivo.exists():
+        return {}
+    with arquivo.open(encoding="utf-8", newline="") as f:
+        return {x["data"]: float(x["valor"]) for x in csv.DictReader(f)}
+
+
+def gravar(id: str, novos: Pontos, serie: Serie, hoje: date, pasta: Path) -> str | None:
+    """Guarda a série. Devolve o motivo quando recusa o lote."""
+    for d, v in novos.items():
+        if not serie.minimo <= v <= serie.maximo:
+            return f"valor fora da faixa esperada em {d}"
+        if d > hoje.isoformat():
+            return f"data futura: {d}"
+    antigos = ler_serie(id, pasta)
+    if antigos:
+        inicio, fim = min(antigos), max(antigos)
+        if sum(inicio <= d <= fim for d in novos) < len(antigos):
+            return "histórico menor que o já guardado"
+    texto = "data,valor\n" + "".join(f"{d},{novos[d]}\n" for d in sorted(novos))
+    Path(pasta).mkdir(parents=True, exist_ok=True)
+    (Path(pasta) / f"{id}.csv").write_text(texto, encoding="utf-8", newline="\n")
+    return None
+
+
+def fim_do_periodo(ultima: str, frequencia: str) -> date:
+    d = date.fromisoformat(ultima)
+    if frequencia not in MESES:
+        return d
+    m = d.year * 12 + d.month - 1 + MESES[frequencia]
+    return date(m // 12, m % 12 + 1, 1) - timedelta(days=1)
+
+
+def atrasada(ultima: str, serie: Serie, hoje: date) -> bool:
+    folga = serie.atraso_dias + TOLERANCIA + (90 if serie.frequencia == "trimestral" else 0)
+    return hoje > fim_do_periodo(ultima, serie.frequencia) + timedelta(days=folga)
+
+
+def ler_estado(pasta: Path) -> dict:
+    """Junta os arquivos de estado; há um por fonte, para que fontes possam rodar ao mesmo tempo."""
+    estado = {}
+    for arquivo in sorted(Path(pasta).glob("estado_*.json")):
+        estado |= json.loads(arquivo.read_text(encoding="utf-8"))
+    return estado
+
+
+def _coletar_uma(serie: Serie, hoje: date, pasta: Path) -> tuple[str | None, str | None]:
+    """Devolve (última data, erro)."""
+    try:
+        lido = LEITORES[serie.fonte](serie, hoje)
+    except Exception as e:  # uma fonte ruim não pode parar as outras
+        conhecido = type(e).__module__.startswith("painel.")
+        return None, str(e) if conhecido else f"erro inesperado: {type(e).__name__}"
+    varias = isinstance(next(iter(lido.values())), dict)
+    partes = {f"{serie.id}__{k}": p for k, p in lido.items()} if varias else {serie.id: lido}
+    recusas = [f"{id}: {motivo}" for id, p in partes.items() if (motivo := gravar(id, p, serie, hoje, pasta))]
+    if recusas:
+        return None, "; ".join(recusas)
+    return max(max(p) for p in partes.values()), None
+
+
+def coletar(fonte: str, catalogo: dict[str, Serie], hoje: date, pasta: Path, publicar: bool = False) -> int:
+    """Coleta todas as séries de uma fonte. Devolve 1 só quando nenhuma funcionou."""
+    series = [s for s in catalogo.values()
+              if s.fonte == fonte and (s.publicavel or (s.licenca == "confirmar" and not publicar))]
+    with ThreadPoolExecutor(4) as grupo:
+        resultados = list(grupo.map(lambda s: _coletar_uma(s, hoje, pasta), series))
+    anterior, estado = ler_estado(pasta), {}
+    for s, (ultima, erro) in zip(series, resultados):
+        item = estado[s.id] = anterior.get(s.id, {"ultima_coleta": None, "ultima_data": None, "erro": None})
+        item["erro"] = erro
+        if erro is None:
+            item |= {"ultima_coleta": hoje.isoformat(), "ultima_data": ultima}
+        print(f"{s.id}: {erro or 'ok, até ' + ultima}")
+    Path(pasta).mkdir(parents=True, exist_ok=True)
+    (Path(pasta) / f"estado_{fonte}.json").write_text(
+        json.dumps(estado, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    return 1 if series and all(erro for _, erro in resultados) else 0
