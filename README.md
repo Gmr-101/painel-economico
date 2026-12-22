@@ -26,6 +26,11 @@ falha é tentada de novo e não para as outras; o site mantém o último dado bo
 O link aceita `?lang=en` e `?moeda=usd`. Os textos em inglês ficam em `site/textos/en.json`, com o texto em português como chave;
 os testes impedem que um texto saia sem tradução. Em dólar, cada mês usa o dólar médio do próprio mês. Os sinais não mudam com a moeda.
 
+## Cartas das gestoras
+
+Cada carta é uma ficha em `cartas/`, nos dois idiomas. O texto é próprio, curto e sem citações, com link para o original. `painel/cartas.py`
+recusa ficha incompleta. O PDF da carta nunca entra no repositório, e as cartas não entram nos sinais.
+
 ## Dados e licenças
 
 Cada série tem fonte, licença e atribuição em `config/catalogo.json`. Séries sem autorização confirmada não são

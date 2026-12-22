@@ -1,0 +1,25 @@
+{
+  "gestora": "Kinea",
+  "fundo": "Sigma",
+  "mes": "2026-10",
+  "link": "https://www.kinea.com.br/wp-content/uploads/2026/11/Carta-do-Gestor-Sigma-2026-10.pdf",
+  "lida_em": "2026-12-22",
+  "brasil": "negativo",
+  "mundo": "cauteloso",
+  "resumo": {
+    "pt": "Depois da reeleição de Lula, a Kinea diz que tudo depende de um ajuste fiscal com credibilidade, que ela estima em R$ 100 a 150 bilhões. Sem ele, vê real mais fraco, inflação acima de 5%, juros altos e crescimento menor alimentando uns aos outros. No exterior, duvida que a receita da inteligência artificial pague o investimento feito. Também espera que os bancos centrais subam os juros menos do que o mercado já embute nos preços.",
+    "en": "After Lula's re-election, Kinea says everything depends on a credible fiscal adjustment, which it puts at R$ 100 to 150 billion. Without it, Kinea sees a weaker real, inflation above 5%, high rates and slower growth feeding each other. Abroad, it doubts that AI revenue can pay for the investment. It also expects central banks to raise rates less than the market has priced in."
+  },
+  "leitura": {
+    "pt": "Parece espera, não uma aposta duradoura contra o Brasil. A gestora cortou risco e diz que os novos ministros e a política fiscal vão orientar a reavaliação. O que fez combina com o que escreveu, mas a carta veio depois de um mês ruim: o fundo caiu 1,24%, enquanto o CDI subiu 1,07%.",
+    "en": "This looks like waiting, not a lasting bet against Brazil. The manager cut risk and says the new ministers and the fiscal policy will guide its reassessment. Its actions match its words, but the letter came after a bad month: the fund fell 1.24%, while the CDI rose 1.07%."
+  },
+  "temas": [
+    {"tema": {"pt": "Juros do Brasil", "en": "Brazilian rates"}, "sentimento": "negativo", "posicao": {"pt": "Encerrou as posições", "en": "Closed its positions"}, "pagina": 24},
+    {"tema": {"pt": "Bolsa brasileira", "en": "Brazilian stocks"}, "sentimento": "negativo", "posicao": {"pt": "Quase zerou a exposição direcional", "en": "Cut directional exposure to almost zero"}, "pagina": 24},
+    {"tema": {"pt": "Real", "en": "Brazilian real"}, "sentimento": "negativo", "posicao": {"pt": "Encerrou a posição", "en": "Closed its position"}, "pagina": 24},
+    {"tema": {"pt": "Inteligência artificial", "en": "Artificial intelligence"}, "sentimento": "negativo", "posicao": {"pt": "Saiu da maioria das posições", "en": "Left most positions"}, "pagina": 13},
+    {"tema": {"pt": "Juros do Reino Unido e da Nova Zelândia", "en": "UK and New Zealand rates"}, "sentimento": "positivo", "posicao": {"pt": "Posicionada para juros mais baixos", "en": "Positioned for lower rates"}, "pagina": 21},
+    {"tema": {"pt": "Ouro e algodão", "en": "Gold and cotton"}, "sentimento": "positivo", "posicao": {"pt": "Mantém posições compradas", "en": "Holds long positions"}, "pagina": 24}
+  ]
+}

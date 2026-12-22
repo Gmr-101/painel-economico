@@ -8,6 +8,7 @@ from pathlib import Path
 
 PASTAS = {".github", "config", "dados", "painel", "site", "tests", "tools"}
 NA_RAIZ = {".gitignore", "pyproject.toml", "README.md", "LICENSE"}
+FICHA_DE_CARTA = re.compile(r"cartas/\d{4}-\d{2}-[a-z0-9-]+\.json")  # só a ficha; o PDF é da gestora
 EMAILS_ACEITOS = ("@users.noreply.github.com", "@localhost.invalid")
 
 CHAVE = re.compile(r"(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])", re.I)
@@ -32,7 +33,8 @@ def verificar(arquivos: dict[str, str]) -> list[str]:
     for caminho, texto in arquivos.items():
         partes = caminho.split("/")
         permitido = partes[0] in PASTAS if len(partes) > 1 else caminho in NA_RAIZ
-        if not permitido or partes[-1].startswith(".env"):
+        permitido = permitido or FICHA_DE_CARTA.fullmatch(caminho)
+        if not permitido or partes[-1].startswith(".env") or caminho.lower().endswith(".pdf"):
             problemas.append(f"{caminho}: arquivo fora do que pode ser publicado")
         if partes[0] == "dados" and not _dado_permitido("/".join(partes[1:])):
             problemas.append(f"{caminho}: dado sem licença confirmada para publicar")

@@ -5,7 +5,7 @@ from datetime import date, timedelta
 from functools import cache
 from pathlib import Path
 
-from painel import armazem
+from painel import armazem, cartas
 from painel.catalogo import Serie
 from painel.comparacao import RECESSOES, comparar
 from painel.curvas import bancos_centrais, curvas
@@ -137,6 +137,7 @@ def construir(catalogo: dict[str, Serie], ler: Dados, hoje: date, pasta: Path,
                         for s in catalogo.values()],
         "curvas.json": curvas(dados, hoje),
         "bancos_centrais.json": bancos_centrais(dados),
+        "cartas.json": cartas.carregar(),
         "comparacao.json": comparar(historico("brasil", montados, hoje)) | {"recessoes": RECESSOES},
         **{f"series/{s.id}.json": _serie(s, dados(s.id), hoje, estado) | _em_dolar(s.id, dados) for s in simples},
     }

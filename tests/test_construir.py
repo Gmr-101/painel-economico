@@ -166,3 +166,8 @@ def test_so_as_sete_series_em_reais_tem_dolar(montar):
 def test_sem_licenca_ou_sem_cambio_nao_ha_dolar(montar):
     assert "usd" not in json.loads(montar(m2_br="confirmar")["series/m2_br.json"])
     assert "usd" not in json.loads(montar(dolar_mensal="confirmar")["series/m2_br.json"])
+
+
+def test_cartas_ficam_fora_dos_sinais(montar):
+    a = montar()
+    assert json.loads(a["cartas.json"])[-1]["gestora"] and "Kinea" not in a["inicio.json"]

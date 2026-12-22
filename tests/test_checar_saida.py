@@ -63,3 +63,11 @@ def test_estado_de_cada_fonte_pode_sair():
     from painel.armazem import LEITORES
     assert verificar({f"dados/estado_{f}.json": "{}" for f in LEITORES}) == []
     assert verificar({"dados/estado_carteira.json": "{}"}) and verificar({"dados/estado_.json": "{}"})
+
+
+def test_de_cartas_so_sai_a_ficha():
+    """O arquivo original é da gestora: nunca pode sair."""
+    assert verificar({"cartas/2026-10-kinea-sigma.json": "{}"}) == []
+    for ruim in ("cartas/2026-10-kinea-sigma.pdf", "cartas/kinea.txt", "cartas/notas.json", "cartas/2026-10-kinea/x.json"):
+        assert verificar({ruim: "x"}), ruim
+    assert verificar({"site/carta.pdf": "x"})
