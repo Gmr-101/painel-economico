@@ -64,6 +64,13 @@ def test_data_de_sao_paulo():
     assert "\nenv:\n  TZ: America/Sao_Paulo\n" in DIARIO
 
 
-def test_roda_todo_dia_as_9h17_de_sao_paulo():
-    """O horário do GitHub é o UTC, três horas à frente."""
-    assert re.search(r'^  schedule:\n    - cron: "17 12 \* \* \*"\n', DIARIO, flags=re.M)
+def test_roda_duas_vezes_por_dia():
+    """09:17 e 18:43 de São Paulo. O horário do GitHub é o UTC, três horas à frente."""
+    assert re.findall(r'^    - cron: "(.*)"$', DIARIO, flags=re.M) == ["17 12 * * *", "43 21 * * *"]
+
+
+def test_alerta_so_para_fonte_parada():
+    t = trabalhos(DIARIO)
+    assert t["coletar"].index("painel paradas") > t["coletar"].index("--fonte banco_mundial")
+    assert "paradas: ${{ steps.paradas.outputs.lista }}" in t["coletar"]
+    assert "needs.coletar.outputs.paradas" in t["avisar"] and "falhas" not in DIARIO

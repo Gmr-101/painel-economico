@@ -16,6 +16,8 @@ LEITORES = {"bcb": bcb.ler, "focus": focus.ler, "sidra": sidra.ler, "tesouro": t
             "bis": bis.ler, "ocde": ocde.ler, "tesouro_eua": tesouro_eua.ler, "bls": bls.ler, "census": census.ler,
             "ofr": ofr.ler, "eurostat": eurostat.ler, "bce": bce.ler, "banco_mundial": banco_mundial.ler}
 TOLERANCIA = 45
+TOLERANCIA_DIARIA = 7  # cobre feriados e fins de semana longos
+DIAS_PARADA = 2  # sem coleta boa por tanto tempo, a fonte merece um aviso
 PAUSA = 60  # segundos antes da segunda rodada
 MESES = {"mensal": 1, "trimestral": 3}
 
@@ -59,7 +61,8 @@ def fim_do_periodo(ultima: str, frequencia: str) -> date:
 
 
 def atrasada(ultima: str, serie: Serie, hoje: date) -> bool:
-    folga = serie.atraso_dias + TOLERANCIA + (90 if serie.frequencia == "trimestral" else 0)
+    tolerancia = {"diaria": TOLERANCIA_DIARIA, "trimestral": TOLERANCIA + 90}.get(serie.frequencia, TOLERANCIA)
+    folga = serie.atraso_dias + tolerancia
     return hoje > fim_do_periodo(ultima, serie.frequencia) + timedelta(days=folga)
 
 
@@ -69,6 +72,13 @@ def ler_estado(pasta: Path) -> dict:
     for arquivo in sorted(Path(pasta).glob("estado_*.json")):
         estado |= json.loads(arquivo.read_text(encoding="utf-8"))
     return estado
+
+
+def paradas(catalogo: dict[str, Serie], estado: dict, hoje: date) -> list[str]:
+    """Fontes com alguma série publicável sem coleta boa há dois dias ou mais."""
+    limite = (hoje - timedelta(days=DIAS_PARADA)).isoformat()
+    return sorted({s.fonte for s in catalogo.values()
+                   if s.publicavel and (estado.get(s.id, {}).get("ultima_coleta") or "") <= limite})
 
 
 def _coletar_uma(serie: Serie, hoje: date, pasta: Path, buscar) -> tuple[str | None, str | None, bool]:

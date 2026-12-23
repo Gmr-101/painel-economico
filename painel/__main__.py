@@ -3,7 +3,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from painel.armazem import LEITORES, coletar, ler_estado, ler_serie
+from painel.armazem import LEITORES, coletar, ler_estado, ler_serie, paradas
 from painel.catalogo import carregar
 from painel.construir import construir
 
@@ -21,7 +21,12 @@ def main() -> int:
     b = comandos.add_parser("construir", help="calcula e gera os arquivos do site")
     b.add_argument("--dados", type=Path, default=RAIZ / "dados")
     b.add_argument("--saida", type=Path, default=RAIZ / "site" / "dados")
+    d = comandos.add_parser("paradas", help="lista as fontes sem coleta boa há dois dias ou mais")
+    d.add_argument("--dados", type=Path, default=RAIZ / "dados")
     a = p.parse_args()
+    if a.comando == "paradas":
+        print(" ".join(paradas(carregar(), ler_estado(a.dados), date.today())))
+        return 0
     if a.comando == "construir":
         construir(carregar(), lambda id: ler_serie(id, a.dados), date.today(), a.saida, ler_estado(a.dados))
         return 0

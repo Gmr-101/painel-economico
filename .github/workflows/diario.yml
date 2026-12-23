@@ -1,8 +1,9 @@
-# Todo dia às 09:17 de São Paulo: testa, coleta, calcula e publica o site.
+# Todo dia às 09:17 e às 18:43 de São Paulo (o GitHub pode atrasar): testa, coleta, calcula e publica o site.
 name: diario
 on:
   schedule:
     - cron: "17 12 * * *"
+    - cron: "43 21 * * *"
   workflow_dispatch:
 permissions: {}
 env:
@@ -35,7 +36,7 @@ jobs:
     permissions:
       contents: write
     outputs:
-      falhas: ${{ steps.falhas.outputs.lista }}
+      paradas: ${{ steps.paradas.outputs.lista }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -83,15 +84,10 @@ jobs:
       - id: banco_mundial
         continue-on-error: true
         run: python -m painel coletar --fonte banco_mundial --publicar
-      - id: falhas
-        env:
-          PASSOS: ${{ toJSON(steps) }}
+      - id: paradas
         run: |
-          python - <<'PY' >> "$GITHUB_OUTPUT"
-          import json, os
-          passos = json.loads(os.environ["PASSOS"])
-          print("lista=" + " ".join(n for n, p in passos.items() if p["outcome"] == "failure"))
-          PY
+          lista=$(python -m painel paradas)
+          echo "lista=$lista" >> "$GITHUB_OUTPUT"
       - name: Só a pasta de dados pode ter mudado
         run: |
           fora=$(git status --porcelain -- . ':!dados')
@@ -131,6 +127,6 @@ jobs:
     steps:
       - name: Falhar aqui faz o GitHub avisar por e-mail; o site já foi publicado com os últimos dados bons
         env:
-          FALHAS: ${{ needs.coletar.outputs.falhas }}
+          PARADAS: ${{ needs.coletar.outputs.paradas }}
         run: |
-          if [ -n "$FALHAS" ]; then echo "fontes que falharam: $FALHAS"; exit 1; fi
+          if [ -n "$PARADAS" ]; then echo "sem coleta boa há dois dias ou mais: $PARADAS"; exit 1; fi

@@ -5,7 +5,7 @@ from datetime import date
 import pytest
 
 from painel import armazem
-from painel.armazem import atrasada, coletar, gravar, ler_serie
+from painel.armazem import atrasada, coletar, gravar, ler_serie, paradas
 from painel.catalogo import carregar
 from painel.rede import FalhaDeRede, Recusado
 
@@ -56,8 +56,22 @@ def test_atrasada_trimestral_tem_mais_90_dias():
 
 def test_atrasada_diaria():
     d = replace(S, frequencia="diaria", atraso_dias=3)
-    assert not atrasada("2026-11-03", d, HOJE)
-    assert atrasada("2026-11-02", d, HOJE)
+    assert not atrasada("2026-12-11", d, HOJE)  # 3 + 7 dias
+    assert atrasada("2026-12-10", d, HOJE)
+
+
+def test_paradas_so_depois_de_dois_dias_sem_coleta_boa():
+    cat = {"a": S, "b": replace(S, id="b", fonte="bis"), "c": replace(S, id="c", fonte="ocde", licenca="confirmar")}
+    estado = {S.id: {"ultima_coleta": "2026-12-20"}, "b": {"ultima_coleta": "2026-12-20"}}
+    cat = {S.id: S, "b": cat["b"], "c": cat["c"]}
+    assert paradas(cat, estado, HOJE) == []  # falhou só hoje
+    assert paradas(cat, estado, date(2026, 12, 22)) == ["bcb", "bis"]
+    assert paradas(cat, estado | {"b": {"ultima_coleta": "2026-12-22"}}, date(2026, 12, 22)) == ["bcb"]
+
+
+def test_paradas_inclui_o_que_nunca_foi_coletado():
+    assert paradas({S.id: S}, {}, HOJE) == ["bcb"]
+    assert paradas({S.id: S}, {S.id: {"ultima_coleta": None}}, HOJE) == ["bcb"]
 
 
 @pytest.fixture

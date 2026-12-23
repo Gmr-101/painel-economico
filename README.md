@@ -18,8 +18,10 @@ recomendação de investimento.
 
 ## Rotina
 
-O fluxo `diario` roda todo dia às 09:17 de São Paulo: testa, busca os dados, calcula e publica. Uma fonte que
+O fluxo `diario` roda todo dia às 09:17 e às 18:43 de São Paulo, com possível atraso do GitHub: testa, busca os dados, calcula e publica. Uma fonte que
 falha é tentada de novo e não para as outras; o site mantém o último dado bom e marca o que ficou atrasado.
+O GitHub só acusa falha, e avisa por e-mail, quando uma fonte passa dois dias sem coleta boa. Uma série diária sai da contagem
+dos sinais 7 dias depois do seu prazo normal de publicação.
 
 ## Idioma e moeda
 

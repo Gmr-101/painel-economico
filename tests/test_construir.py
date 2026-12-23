@@ -11,10 +11,15 @@ from painel.mensal import chave
 HOJE = date(2026, 12, 21)
 
 
+DIARIAS = {s.id for s in carregar().values() if s.frequencia == "diaria"}
+
+
 def pontos(id):
-    """48 meses até dezembro de 2026, subindo devagar."""
+    """48 meses até dezembro de 2026, subindo devagar. As diárias têm também dados no fim de novembro e em 18 de dezembro."""
     k1 = chave("2026-12")
-    return {f"{k // 12}-{k % 12 + 1:02d}-01": 100.0 + (k - k1) / 10 for k in range(k1 - 47, k1 + 1)}
+    meses = {f"{k // 12}-{k % 12 + 1:02d}-01": 100.0 + (k - k1) / 10 for k in range(k1 - 47, k1 + 1)}
+    recentes = {"2026-11-30": 99.9, "2026-12-18": 100.0} if id.split("__")[0] in DIARIAS else {}
+    return dict(sorted((meses | recentes).items()))
 
 
 @pytest.fixture
@@ -72,10 +77,18 @@ def test_sinal_atrasado_aparece_mas_nao_conta(montar):
     assert s["atrasado"] is True and s["direcao"] is not None and m["validos"] == 8
 
 
+def test_sinal_diario_parado_ha_semanas_nao_conta(montar):
+    parado = lambda id: {d: v for d, v in pontos(id).items() if d < "2026-12"} if id == "estresse_eua" else pontos(id)
+    m = json.loads(montar(parado)["inicio.json"])["regioes"]["mundo"]
+    assert next(x for x in m["sinais"] if x["id"] == "estresse_eua")["atrasado"] is True and m["validos"] == 8
+
+
 def test_parcial(montar):
     assert json.loads(montar()["inicio.json"])["regioes"]["mundo"]["parcial"] is True
     ate_nov = lambda id: {d: v for d, v in pontos(id).items() if d < "2026-12"}
-    assert json.loads(montar(ate_nov)["inicio.json"])["regioes"]["mundo"]["parcial"] is False
+    m = json.loads(montar(ate_nov)["inicio.json"])["regioes"]["mundo"]
+    dolar = next(x for x in m["sinais"] if x["id"] == "dolar_global")
+    assert dolar["atrasado"] is False and dolar["data"] == "2026-11" and m["parcial"] is False
 
 
 def test_repetir_da_o_mesmo_resultado(montar):
