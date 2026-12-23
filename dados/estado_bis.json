@@ -1,26 +1,26 @@
 {
  "balanco_fed": {
-  "erro": null,
+  "erro": "stats.bis.org: HTTP 503 após 3 tentativas",
   "ultima_coleta": "2026-12-22",
   "ultima_data": "2026-10-01"
  },
  "bancos_centrais": {
-  "erro": null,
+  "erro": "stats.bis.org: HTTP 503 após 3 tentativas",
   "ultima_coleta": "2026-12-22",
   "ultima_data": "2026-11-01"
  },
  "divida_eua_pib": {
-  "erro": null,
+  "erro": "stats.bis.org: HTTP 503 após 3 tentativas",
   "ultima_coleta": "2026-12-22",
   "ultima_data": "2026-04-01"
  },
  "dolar_global": {
-  "erro": null,
+  "erro": "stats.bis.org: HTTP 503 após 3 tentativas",
   "ultima_coleta": "2026-12-22",
   "ultima_data": "2026-12-15"
  },
  "juro_fed": {
-  "erro": null,
+  "erro": "stats.bis.org: HTTP 503 após 3 tentativas",
   "ultima_coleta": "2026-12-22",
   "ultima_data": "2026-11-01"
  }
