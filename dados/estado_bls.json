@@ -1,17 +1,17 @@
 {
  "desemprego_eua": {
   "erro": null,
-  "ultima_coleta": "2026-12-23",
+  "ultima_coleta": "2026-12-24",
   "ultima_data": "2026-11-01"
  },
  "horas_eua": {
   "erro": null,
-  "ultima_coleta": "2026-12-23",
+  "ultima_coleta": "2026-12-24",
   "ultima_data": "2026-11-01"
  },
  "nucleo_eua": {
   "erro": null,
-  "ultima_coleta": "2026-12-23",
+  "ultima_coleta": "2026-12-24",
   "ultima_data": "2026-11-01"
  }
 }
