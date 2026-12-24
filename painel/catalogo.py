@@ -11,7 +11,7 @@ VALORES = {
     "tema": {"atividade", "inflacao", "juros", "credito", "fiscal", "trabalho", "cambio"},
     "fonte": {"bcb", "focus", "sidra", "tesouro", "bis", "ocde", "tesouro_eua", "bls", "census", "ofr", "eurostat", "bce",
               "banco_mundial"},
-    "frequencia": {"diaria", "semanal", "mensal", "trimestral"},
+    "frequencia": {"diaria", "mensal", "trimestral"},
     "licenca": {"publicar", "citar", "confirmar", "somente_link"},
 }
 

@@ -39,7 +39,7 @@ def _regiao(regiao, montados, dados: Dados, catalogo, hoje: date) -> dict:
         tarde = atrasado(s, dados, catalogo, hoje)
         if achado and not tarde:
             contam.append(achado[1])
-            diario = any(catalogo[i.split("__")[0]].frequencia in ("diaria", "semanal") for i in s.series)
+            diario = any(catalogo[i.split("__")[0]].frequencia == "diaria" for i in s.series)
             parcial = parcial or (achado[0] == este_mes and diario)
         sinais.append({
             "id": s.id, "nome": s.nome, "regra": s.regra, "series": [i.split("__")[0] for i in s.series],
@@ -71,9 +71,18 @@ def _canais(montados, dados: Dados) -> list[dict]:
              "data": rotulo(max(m)) if m else None, "mini": _mini(m)} for id, nome, un, m in canais]
 
 
+def _ultima_coleta(estado: dict | None, hoje: date) -> str:
+    """Dia da coleta boa mais recente, de qualquer fonte."""
+    return max((e.get("ultima_coleta") or "" for e in (estado or {}).values()), default="") or hoje.isoformat()
+
+
 def _falhou(s: Serie, estado: dict | None, hoje: date) -> bool:
-    """Sem coleta boa hoje. Uma etapa que nem rodou deixa o estado antigo, por isso vale a data e não só o erro."""
-    return estado is not None and (estado.get(s.id, {}).get("ultima_coleta") or "") < hoje.isoformat()
+    """Tentou e deu erro, ou ficou para trás das outras: uma etapa que nem rodou deixa o estado antigo, sem erro."""
+    if estado is None:
+        return False
+    item = estado.get(s.id, {})
+    coleta = item.get("ultima_coleta") or ""
+    return coleta < _ultima_coleta(estado, hoje) or (bool(item.get("erro")) and coleta < hoje.isoformat())
 
 
 def _falhas(catalogo: dict[str, Serie], estado: dict | None, hoje: date) -> list[dict]:
@@ -102,9 +111,8 @@ def _serie(s: Serie, pontos: dict[str, float], hoje: date, estado: dict | None) 
     proxima = None
     if ultima:
         depois = armazem.fim_do_periodo(ultima, s.frequencia) + timedelta(days=1)
-        passo = {"diaria": 1, "semanal": 7}.get(s.frequencia)
-        if passo:
-            proxima = date.fromisoformat(ultima) + timedelta(days=passo + s.atraso_dias)
+        if s.frequencia == "diaria":
+            proxima = date.fromisoformat(ultima) + timedelta(days=1 + s.atraso_dias)
         else:
             proxima = armazem.fim_do_periodo(depois.isoformat(), s.frequencia) + timedelta(days=s.atraso_dias)
     campos = ("id", "nome", "regiao", "tema", "unidade", "frequencia", "atribuicao", "link", "explicacao", "por_que_importa")
@@ -130,7 +138,7 @@ def construir(catalogo: dict[str, Serie], ler: Dados, hoje: date, pasta: Path,
     for s in simples:
         temas.setdefault(s.tema, {"brasil": [], "mundo": []})[s.regiao].append(s.id)
     arquivos = {
-        "inicio.json": {"atualizado": hoje.isoformat(), "regioes": regioes, "canais": _canais(montados, dados),
+        "inicio.json": {"atualizado": _ultima_coleta(estado, hoje), "regioes": regioes, "canais": _canais(montados, dados),
                         "falhas": _falhas(catalogo, estado, hoje)},
         "temas.json": temas,
         "fontes.json": [{c: getattr(s, c) for c in ("id", "nome", "regiao", "tema", "atribuicao", "link", "publicavel")}

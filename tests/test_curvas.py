@@ -47,7 +47,7 @@ def test_bancos_centrais():
         bancos_centrais__BR={"2026-08-01": 14.0, "2026-09-01": 14.0, "2026-10-01": 13.75, "2026-11-01": 13.75},
         bancos_centrais__US={"2026-10-01": 3.875, "2026-11-01": 3.875},
         bancos_centrais__TR={"2026-11-01": 36.0}))
-    assert [b["codigo"] for b in r] == ["TR", "BR", "US"]
+    assert [b["pais"] for b in r] == ["Turquia", "Brasil", "Estados Unidos"]
     br, us = r[1], r[2]
     assert (br["pais"], br["taxa"], br["mudanca"], br["data_mudanca"], br["data"]) == (
         "Brasil", 13.75, -0.25, "2026-10", "2026-11")

@@ -73,7 +73,7 @@ def pressoes(regiao: str, dados: Dados, catalogo: dict[str, Serie], hoje: date) 
         saida.append({
             "id": id, "nome": nome, "unidade": unidade, "series": list(series),
             "valor": None if k is None else round(m[k], 2), "data": None if k is None else rotulo(k),
-            "variacao": None if mudou is None else round(mudou, 2), "meses": recuo, "seta": seta,
+            "meses": recuo, "seta": seta,
             "atrasado": _atrasado(series, dados, catalogo, hoje),
         })
     return saida

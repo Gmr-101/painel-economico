@@ -59,7 +59,7 @@ def bancos_centrais(dados: Dados) -> list[dict]:
         taxa = pontos[dias[-1]]
         i = next((i for i in range(len(dias) - 1, -1, -1) if pontos[dias[i]] != taxa), None)
         saida.append({
-            "codigo": codigo, "pais": pais, "taxa": taxa, "data": dias[-1][:7],
+            "pais": pais, "taxa": taxa, "data": dias[-1][:7],
             "mudanca": None if i is None else round(taxa - pontos[dias[i]], 4),
             "data_mudanca": None if i is None else rotulo(chave(dias[i + 1])),
         })

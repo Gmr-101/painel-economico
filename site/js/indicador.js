@@ -1,11 +1,11 @@
 import { enderecoDaSerie, idValido, naMoeda, paraCsv, recortar, regraEmTexto } from "./calculo.js";
-import { LADOS, TEMAS, el, falhou, ler, tabela } from "./dados.js";
-import { curto, data, dataDe, direcao, valor } from "./formato.js";
+import { LADOS, PERIODOS, TEMAS, el, falhou, ler, tabela } from "./dados.js";
+import { curto, data, dataDe, direcao, rotuloDaUnidade, valor } from "./formato.js";
 import { linha } from "./grafico.js";
 import { atribuicao, moeda, t } from "./idioma.js";
 
 const porId = (id) => document.getElementById(id);
-const FREQUENCIAS = { diaria: t("diária"), semanal: t("semanal"), mensal: t("mensal"), trimestral: t("trimestral") };
+const FREQUENCIAS = { diaria: t("diária"), mensal: t("mensal"), trimestral: t("trimestral") };
 
 function baixar(s) {
   const url = URL.createObjectURL(new Blob(["\ufeff", paraCsv(s)], { type: "text/csv;charset=utf-8" }));
@@ -23,7 +23,7 @@ function comPeriodos(s) {
     [...botoes.children].forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.anos === String(anos))));
     area.replaceChildren(linha({ nome: t(s.nome), ...recortar(s.datas, s.valores, anos), unidade: s.unidade, frequencia: s.frequencia, alto: true }));
   };
-  botoes.append(...[[1, t("1 ano")], [5, t("5 anos")], [10, t("10 anos")], [0, t("Tudo")]].map(([n, nome]) =>
+  botoes.append(...PERIODOS.map(([n, nome]) =>
     el("button", { type: "button", "data-anos": String(n), onclick: () => mostrar(n) }, nome)));
   mostrar(10);
   return [botoes, area];
@@ -39,7 +39,7 @@ function pagina(s, sinais) {
   const usados = sinais.filter((x) => x.series.includes(s.id));
   porId("corpo").replaceChildren(...[
     n ? el("p", { classe: "frase" }, valor(s.valores[n - 1], s.unidade)) : null,
-    el("p", { classe: "nota" }, n ? t("{unidade} · último dado {data}", { unidade: t(s.unidade), data: dataDe(s.ultima, s.frequencia) }) + (s.atrasado ? ` · ${t("atrasado")}` : "")
+    el("p", { classe: "nota" }, n ? t("{unidade} · último dado {data}", { unidade: rotuloDaUnidade(s.unidade), data: dataDe(s.ultima, s.frequencia) }) + (s.atrasado ? ` · ${t("atrasado")}` : "")
       : s.publicavel ? t("Sem dados no momento.") : t("Os valores não são publicados aqui: falta autorização da fonte. Veja no link abaixo.")),
     s.convertida ? el("p", { classe: "nota" }, t("Convertido para dólares pelo dólar médio de cada mês. Cálculo do painel, com câmbio do Banco Central.")) : null,
     moeda === "usd" && s.unidade === "R$" ? el("p", { classe: "nota" }, t("Fica em reais: este valor já vem sem a inflação, e convertê-lo pelo câmbio misturaria duas contas.")) : null,
@@ -60,7 +60,7 @@ function pagina(s, sinais) {
       ].flatMap(([termo, v]) => [el("dt", {}, termo), el("dd", {}, v)])),
       n ? el("button", { type: "button", onclick: () => baixar(s) }, t("Baixar CSV")) : null,
       n ? el("details", {}, el("summary", {}, t("Ver os últimos valores em tabela")),
-        tabela([{ t: t("Data") }, { t: t(s.unidade), n: true }], recentes, t("Últimos valores de {nome}", { nome: t(s.nome) }))) : null),
+        tabela([{ t: t("Data") }, { t: rotuloDaUnidade(s.unidade), n: true }], recentes, t("Últimos valores de {nome}", { nome: t(s.nome) }))) : null),
   ].filter(Boolean));
 }
 

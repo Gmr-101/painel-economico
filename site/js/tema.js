@@ -1,11 +1,10 @@
 import { alinhar, enderecoDaSerie, idValido, naMoeda, recortar } from "./calculo.js";
-import { LADOS, TEMAS, el, falhou, ler, tabela } from "./dados.js";
-import { data, dataDe, mes, numero, valor } from "./formato.js";
+import { LADOS, PERIODOS, TEMAS, el, falhou, ler, tabela } from "./dados.js";
+import { data, dataDe, mes, numero, rotuloDaUnidade, valor } from "./formato.js";
 import { curva, legendaDaCurva, linha } from "./grafico.js";
 import { moeda, t } from "./idioma.js";
 
 const porId = (id) => document.getElementById(id);
-const PERIODOS = [[1, t("1 ano")], [5, t("5 anos")], [10, t("10 anos")], [0, t("Tudo")]];
 let anos = 5;
 const serie = async (id) => naMoeda(await ler(`series/${id}`), moeda);
 
@@ -16,7 +15,7 @@ function quadro(s) {
       el("h3", {}, el("a", { href: enderecoDaSerie(s.id) }, t(s.nome))),
       s.valores.length ? el("span", { classe: "atual" }, valor(s.valores.at(-1), s.unidade)) : null),
     el("p", { classe: "nota" }, s.publicavel
-      ? t("{unidade} · último dado {data}", { unidade: t(s.unidade), data: dataDe(s.ultima, s.frequencia) }) + (s.atrasado ? ` · ${t("atrasado")}` : "")
+      ? t("{unidade} · último dado {data}", { unidade: rotuloDaUnidade(s.unidade), data: dataDe(s.ultima, s.frequencia) }) + (s.atrasado ? ` · ${t("atrasado")}` : "")
       : t("Dados não publicados aqui: aguardando autorização da fonte.")),
     s.publicavel ? linha({ nome: t(s.nome), ...r, unidade: s.unidade, frequencia: s.frequencia }) : null);
 }
@@ -71,7 +70,7 @@ function comparar(series) {
       porId("comparacao").replaceChildren(...pares.map((s, i) => {
         const k = cortes[i].datas.findIndex((d) => d >= inicio);
         const r = { datas: cortes[i].datas.slice(Math.max(k, 0)), valores: cortes[i].valores.slice(Math.max(k, 0)) };
-        return el("article", { classe: "quadro" }, el("h3", {}, t(s.nome)), el("p", { classe: "nota" }, t(s.unidade)),
+        return el("article", { classe: "quadro" }, el("h3", {}, t(s.nome)), el("p", { classe: "nota" }, rotuloDaUnidade(s.unidade)),
           linha({ nome: t(s.nome), ...r, unidade: s.unidade, frequencia: s.frequencia, grupo: "comparacao" }));
       }));
     } catch (e) { falhou(porId("comparacao"), e); }

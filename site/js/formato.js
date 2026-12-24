@@ -47,6 +47,9 @@ export function escala(unidade) {
   return { fator: MULTIPLOS[m[2]], unidade: ((m[1] ?? "") + unidade.slice(m[0].length).trim()).trim().replace(" ,", ",") };
 }
 
+/** A unidade para escrever ao lado de um valor já encurtado: "R$ mil" vira "R$". */
+export const rotuloDaUnidade = (unidade) => t(escala(unidade).unidade);
+
 const GRANDEZAS = { pt: [[1e12, " tri"], [1e9, " bi"], [1e6, " mi"]], en: [[1e12, "T"], [1e9, "B"], [1e6, "M"]] };
 
 function encurtar(v) {

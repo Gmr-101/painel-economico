@@ -93,7 +93,6 @@ button[aria-pressed="true"] { background: var(--texto); color: var(--fundo); bor
 .grafico.alto { min-height: 320px; }
 .dica { position: absolute; top: 0; pointer-events: none; background: var(--realce); border: 1px solid var(--linha); padding: 4px 8px; font-size: .8125rem; white-space: nowrap; z-index: 2; }
 .dica b { font-weight: 500; }
-.u-legend { display: none; }
 .u-hz .u-cursor-x, .u-vt .u-cursor-x { border-right: 1px solid var(--meio); }
 .legenda { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .875rem; margin: 6px 0; padding: 0; list-style: none; }
 .legenda svg { width: 26px; height: 8px; margin-right: 6px; }
@@ -122,6 +121,13 @@ details { margin: 16px 0; } summary { cursor: pointer; padding: 6px 0; }
 .rodape { border-top: 1px solid var(--linha); margin-top: 64px; padding-top: 16px; padding-bottom: 32px; color: var(--apoio); font-size: .8125rem; }
 .rodape p { margin: 0 0 6px; }
 
+/* Lado a lado, os nomes já estão no resumo logo acima; empilhados no celular, voltam a fazer falta. */
+@media (min-width: 721px) {
+  .detalhes .lado { border-top: 0; padding-top: 0; }
+  .detalhes .lado > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .detalhes .lado h3:first-of-type { margin-top: 0; }
+  .aviso { margin-bottom: 28px; }
+}
 @media (max-width: 860px) { .curvas { grid-template-columns: 1fr; } .canais { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 720px) {
   main, .topo, .rodape { padding-left: 16px; padding-right: 16px; }

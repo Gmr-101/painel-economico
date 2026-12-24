@@ -131,7 +131,6 @@
 "volte ao início": "go back home",
 "Sem indicadores deste lado neste tema.": "No indicators on this side for this topic.",
 "diária": "daily",
-"semanal": "weekly",
 "mensal": "monthly",
 "trimestral": "quarterly",
 "Sem dados no momento.": "No data at the moment.",
@@ -510,7 +509,6 @@
 "O que a gestora fez": "What the manager did",
 "Página": "Page",
 "Sentimento por tema, {nome}": "Sentiment by topic, {nome}",
-"Primeira carta deste fundo no painel.": "First letter from this fund on the dashboard.",
 "Em {mes}: Brasil, {brasil}; Mundo, {mundo}.": "In {mes}: Brazil, {brasil}; World, {mundo}.",
 "Lida em {data}": "Read on {data}",
 "Nenhuma carta por enquanto.": "No letters yet."

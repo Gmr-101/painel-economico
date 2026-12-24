@@ -17,9 +17,8 @@ function carta(c) {
     el("h2", {}, `${titulo}, ${mes(c.mes)}`),
     el("p", { classe: "nota" }, el("a", { href: c.link, rel: "noreferrer" }, t("Carta original")), ` · ${t("Lida em {data}", { data: data(c.lida_em) })}`),
     el("div", { classe: "lados resumos" }, Object.keys(LADOS).map((l) => el("div", {}, el("h3", {}, LADOS[l]), marcado(c[l], "p")))),
-    el("p", { classe: "nota" }, c.antes
-      ? t("Em {mes}: Brasil, {brasil}; Mundo, {mundo}.", { mes: mes(c.antes.mes), brasil: nome(c.antes.brasil), mundo: nome(c.antes.mundo) })
-      : t("Primeira carta deste fundo no painel.")),
+    c.antes ? el("p", { classe: "nota" },
+      t("Em {mes}: Brasil, {brasil}; Mundo, {mundo}.", { mes: mes(c.antes.mes), brasil: nome(c.antes.brasil), mundo: nome(c.antes.mundo) })) : null,
     el("h3", {}, t("Resumo da carta")), el("p", {}, c.resumo[idioma]),
     el("h3", {}, t("Leitura do painel")), el("p", {}, c.leitura[idioma]),
     tabela([{ t: t("Tema") }, { t: t("Sentimento") }, { t: t("O que a gestora fez") }, ...(paginas ? [{ t: t("Página"), n: true }] : [])],

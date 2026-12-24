@@ -34,6 +34,7 @@ export const TEMAS = {
   atividade: t("Atividade"), inflacao: t("Inflação"), juros: t("Juros"), credito: t("Crédito e moeda"),
   fiscal: t("Fiscal"), trabalho: t("Trabalho"), cambio: t("Câmbio e commodities"),
 };
+export const PERIODOS = [[1, t("1 ano")], [5, t("5 anos")], [10, t("10 anos")], [0, t("Tudo")]];
 export const LADOS = { brasil: t("Brasil"), mundo: t("Mundo") };
 
 export function tabela(cabecalho, linhas, titulo) {

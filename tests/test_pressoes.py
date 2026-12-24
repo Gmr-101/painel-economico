@@ -48,7 +48,7 @@ def test_cinco_de_cada_lado():
 def test_deficit_externo_maior_e_mais_pressao():
     p = next(p for p in pressoes("brasil", dados(conta_corrente=degrau(12, -2.0, -3.0)), carregar(), HOJE)
              if p["id"] == "deficit_externo")
-    assert (p["seta"], p["valor"], p["variacao"]) == ("sobe", 3.0, 1.0)
+    assert (p["seta"], p["valor"]) == ("sobe", 3.0)
 
 
 def test_juro_real_br():

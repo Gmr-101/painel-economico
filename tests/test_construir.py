@@ -156,6 +156,21 @@ def test_sem_falhas(tmp_path):
     assert json.loads((tmp_path / "inicio.json").read_text(encoding="utf-8"))["falhas"] == []
 
 
+def test_dia_sem_coleta_nao_e_falha(tmp_path):
+    """Montar o site no dia seguinte não quer dizer que as fontes falharam; a data mostrada é a da coleta."""
+    cat = carregar()
+    construir(cat, pontos, HOJE, tmp_path, {i: {"ultima_coleta": "2026-12-20", "erro": None} for i in cat})
+    d = json.loads((tmp_path / "inicio.json").read_text(encoding="utf-8"))
+    assert d["falhas"] == [] and d["atualizado"] == "2026-12-20"
+
+
+def test_todas_as_fontes_com_erro_aparecem(tmp_path):
+    cat = carregar()
+    construir(cat, pontos, HOJE, tmp_path, {i: {"ultima_coleta": "2026-12-20", "erro": "x"} for i in cat})
+    d = json.loads((tmp_path / "inicio.json").read_text(encoding="utf-8"))
+    assert len(d["falhas"]) == 13 and d["atualizado"] == "2026-12-20"
+
+
 CONVERTIDAS = {"bolsa_br": "índice em US$", "commodities_br": "índice em US$", "m2_br": "US$ mil",
                **dict.fromkeys(("concessoes", "credito_total", "credito_livre", "credito_direcionado"), "US$ milhões")}
 

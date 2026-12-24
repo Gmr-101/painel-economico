@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { numero, data, mes, direcao } from "../site/js/formato.js";
+import { numero, data, mes, direcao, rotuloDaUnidade } from "../site/js/formato.js";
 
 test("número em português, com sinal de menos verdadeiro", () => {
   assert.equal(numero(-0.84, 1), "−0,8");
@@ -20,4 +20,12 @@ test("direção tem seta e palavra", () => {
   assert.deepEqual(direcao(0), { seta: "→", texto: "estável" });
   assert.deepEqual(direcao(-1), { seta: "↓", texto: "piorando" });
   assert.deepEqual(direcao(null), { seta: "·", texto: "sem dado" });
+});
+
+test("a unidade escrita combina com o valor já encurtado", () => {
+  assert.equal(rotuloDaUnidade("R$ mil"), "R$");
+  assert.equal(rotuloDaUnidade("US$ milhões"), "US$");
+  assert.equal(rotuloDaUnidade("mil unidades, anualizado"), "unidades, anualizado");
+  assert.equal(rotuloDaUnidade("€ milhões, preços constantes"), "€, preços constantes");
+  assert.equal(rotuloDaUnidade("índice, 2022 = 100"), "índice, 2022 = 100");
 });
