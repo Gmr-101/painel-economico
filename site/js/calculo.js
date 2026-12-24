@@ -45,6 +45,12 @@ export function regraEmTexto(regra) {
     : t("Melhora quando a média dos últimos três meses é menor que a de seis meses antes.");
 }
 
+/** O que um sinal tem de diferente da regra geral, em que subir é melhora. Vazio quando não há nada. */
+export function regraDiferente(s) {
+  return [s.regra === "sobe" ? "" : regraEmTexto(s.regra),
+    s.publicado ? "" : t("Fora da contagem: a fonte ainda não autorizou a publicação.")].filter(Boolean).join(" ");
+}
+
 const NA_PAGINA_DE_JUROS = { curva_br: "curvas", bancos_centrais: "bancos" };
 
 export function enderecoDaSerie(id) {

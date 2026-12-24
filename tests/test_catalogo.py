@@ -32,6 +32,11 @@ def test_campos_coerentes():
         assert s.atribuicao, s.id
 
 
+@pytest.mark.parametrize("id,no_fim_de_2026", [("inadimplencia", 5.1), ("rendimento", 3812), ("cobre", 13109)])
+def test_faixa_deixa_subir_mas_pega_erro_de_unidade(id, no_fim_de_2026):
+    assert 2 * no_fim_de_2026 <= carregar()[id].maximo < 10 * no_fim_de_2026
+
+
 def test_cada_tema_tem_os_dois_lados():
     for t in TEMAS:
         assert {s.regiao for s in carregar().values() if s.tema == t} == {"brasil", "mundo"}, t

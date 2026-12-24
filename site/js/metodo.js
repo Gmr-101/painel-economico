@@ -1,4 +1,4 @@
-import { enderecoDaSerie, regraEmTexto } from "./calculo.js";
+import { enderecoDaSerie, regraDiferente } from "./calculo.js";
 import { LADOS, TEMAS, el, falhou, ler, tabela } from "./dados.js";
 import { mes } from "./formato.js";
 import { linha } from "./grafico.js";
@@ -18,8 +18,8 @@ function antecedencia(e) {
 try {
   const [inicio, c, fontes] = await Promise.all([ler("inicio"), ler("comparacao"), ler("fontes")]);
   porId("regras-lista").replaceChildren(tabela([{ t: t("Lado") }, { t: t("Sinal") }, { t: t("Regra") }],
-    Object.entries(inicio.regioes).flatMap(([l, r]) => r.sinais.map((s) =>
-      [LADOS[l], t(s.nome), regraEmTexto(s.regra) + (s.publicado ? "" : ` ${t("Fora da contagem: a fonte ainda não autorizou a publicação.")}`)])), t("Regra de cada sinal")));
+    Object.entries(inicio.regioes).flatMap(([l, r]) => r.sinais.filter(regraDiferente).map((s) =>
+      [LADOS[l], t(s.nome), regraDiferente(s)])), t("Sinais com regra diferente")));
   const semDados = c.episodios.reduce((n, e) => n + e.meses - e.meses_com_dados, 0);
   const h = inicio.regioes.brasil.historico;
   porId("fgv-corpo").replaceChildren(
@@ -41,9 +41,9 @@ try {
     el("p", { classe: "nota" }, t("As áreas sombreadas são as recessões da FGV. A linha tracejada marca dois terços.")),
     linha({ nome: t("Sinais do Brasil piorando"), datas: h.map((x) => `${x[0]}-01`), valores: h.map((x) => (x[2] / x[3]) * 100),
       unidade: "%", limites: [0, 100], faixas: c.recessoes, guias: [200 / 3] }));
-  porId("fontes-lista").replaceChildren(tabela([{ t: t("Indicador") }, { t: t("Tema") }, { t: t("Fonte") }, { t: t("Valores no site") }],
+  porId("fontes-lista").replaceChildren(el("details", {}, el("summary", {}, t("Ver os {n} indicadores e suas fontes", { n: fontes.length })), tabela([{ t: t("Indicador") }, { t: t("Tema") }, { t: t("Fonte") }, { t: t("Valores no site") }],
     fontes.map((f) => [el("a", { href: enderecoDaSerie(f.id) }, t(f.nome)), TEMAS[f.tema],
-      el("a", { href: f.link, rel: "noreferrer" }, atribuicao(f.atribuicao)), f.publicavel ? t("sim") : t("não")]), t("Fontes")));
+      el("a", { href: f.link, rel: "noreferrer" }, atribuicao(f.atribuicao)), f.publicavel ? t("sim") : t("não")]), t("Fontes"))));
   if (location.hash === "#fontes") porId("fontes").scrollIntoView();
 } catch (e) {
   falhou(porId("fgv-corpo"), e);
