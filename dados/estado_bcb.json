@@ -90,7 +90,7 @@
   "ultima_data": "2026-11-01"
  },
  "ipca_mensal": {
-  "erro": null,
+  "erro": "api.bcb.gov.br: HTTP 304",
   "ultima_coleta": "2026-12-23",
   "ultima_data": "2026-11-01"
  },
