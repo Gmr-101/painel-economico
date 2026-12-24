@@ -74,3 +74,12 @@ def test_alerta_so_para_fonte_parada():
     assert t["coletar"].index("painel paradas") > t["coletar"].index("--fonte banco_mundial")
     assert "paradas: ${{ steps.paradas.outputs.lista }}" in t["coletar"]
     assert "needs.coletar.outputs.paradas" in t["avisar"] and "falhas" not in DIARIO
+
+
+def test_uma_so_data_por_execucao():
+    """A data é anotada antes da primeira fonte; etapas depois da meia-noite não podem mudar de dia."""
+    c = trabalhos(DIARIO)["coletar"]
+    marca = 'echo "PAINEL_HOJE=$(date +%F)" >> "$GITHUB_ENV"'
+    assert marca in c and c.index(marca) < c.index("painel coletar")
+    assert 'git commit -qm "dados: $PAINEL_HOJE"' in c
+    assert DIARIO.count("$(date") == 1
