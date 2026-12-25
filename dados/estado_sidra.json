@@ -1,36 +1,36 @@
 {
  "bens_capital": {
-  "erro": null,
+  "erro": "apisidra.ibge.gov.br: HTTP 403",
   "ultima_coleta": "2026-12-24",
   "ultima_data": "2026-10-01"
  },
  "desocupacao": {
-  "erro": null,
+  "erro": "apisidra.ibge.gov.br: HTTP 403",
   "ultima_coleta": "2026-12-24",
   "ultima_data": "2026-10-01"
  },
  "industria_br": {
-  "erro": null,
+  "erro": "apisidra.ibge.gov.br: HTTP 403",
   "ultima_coleta": "2026-12-24",
   "ultima_data": "2026-10-01"
  },
  "pib_tri": {
-  "erro": null,
+  "erro": "apisidra.ibge.gov.br: HTTP 403",
   "ultima_coleta": "2026-12-24",
   "ultima_data": "2026-07-01"
  },
  "rendimento": {
-  "erro": null,
+  "erro": "apisidra.ibge.gov.br: HTTP 403",
   "ultima_coleta": "2026-12-24",
   "ultima_data": "2026-10-01"
  },
  "servicos": {
-  "erro": null,
+  "erro": "apisidra.ibge.gov.br: HTTP 403",
   "ultima_coleta": "2026-12-24",
   "ultima_data": "2026-10-01"
  },
  "varejo": {
-  "erro": null,
+  "erro": "apisidra.ibge.gov.br: HTTP 403",
   "ultima_coleta": "2026-12-24",
   "ultima_data": "2026-10-01"
  }
