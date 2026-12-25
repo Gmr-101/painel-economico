@@ -1,32 +1,32 @@
 {
  "curva_eua": {
   "erro": null,
-  "ultima_coleta": "2026-12-24",
+  "ultima_coleta": "2026-12-25",
   "ultima_data": "2026-12-24"
  },
  "juro_eua_10": {
   "erro": null,
-  "ultima_coleta": "2026-12-24",
+  "ultima_coleta": "2026-12-25",
   "ultima_data": "2026-12-24"
  },
  "juro_eua_20": {
   "erro": null,
-  "ultima_coleta": "2026-12-24",
+  "ultima_coleta": "2026-12-25",
   "ultima_data": "2026-12-24"
  },
  "juro_eua_3": {
   "erro": null,
-  "ultima_coleta": "2026-12-24",
+  "ultima_coleta": "2026-12-25",
   "ultima_data": "2026-12-24"
  },
  "juro_eua_5": {
   "erro": null,
-  "ultima_coleta": "2026-12-24",
+  "ultima_coleta": "2026-12-25",
   "ultima_data": "2026-12-24"
  },
  "juro_real_eua": {
   "erro": null,
-  "ultima_coleta": "2026-12-24",
+  "ultima_coleta": "2026-12-25",
   "ultima_data": "2026-12-24"
  }
 }
