@@ -1,7 +1,7 @@
 {
  "curva_br": {
-  "erro": "www.tesourotransparente.gov.br: URLError após 3 tentativas",
-  "ultima_coleta": "2026-12-24",
+  "erro": null,
+  "ultima_coleta": "2026-12-25",
   "ultima_data": "2026-12-23"
  }
 }
