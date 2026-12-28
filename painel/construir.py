@@ -13,7 +13,8 @@ from painel.mensal import para_mensal, rotulo
 from painel.pressoes import fatos, pressoes
 from painel.sinais import MINIMO_DE_SINAIS, SINAIS, Dados, atrasado, atual, historico, montar, resumo
 
-MINI = 36  # meses no minigráfico
+MINI = 36  # meses nas linhas de "Como o mundo chega ao Brasil"
+MINI_DO_SINAL = 9  # os meses que a regra compara; mais que isso, a linha pode contradizer o sinal
 VARIAS_COLUNAS = {"curva_br", "bancos_centrais"}
 CASAS = 6
 # Séries em reais que também saem em dólar. O rendimento fica fora: já vem sem a inflação.
@@ -26,8 +27,8 @@ FONTES = {"bcb": "Banco Central do Brasil", "focus": "Boletim Focus", "sidra": "
           "bce": "Banco Central Europeu", "banco_mundial": "Banco Mundial"}
 
 
-def _mini(m: dict[int, float]) -> list[float]:
-    return [round(m[k], 4) for k in sorted(m)[-MINI:]]
+def _mini(m: dict[int, float], meses: int) -> list[float]:
+    return [round(m[k], 4) for k in sorted(m)[-meses:]]
 
 
 def _regiao(regiao, montados, dados: Dados, catalogo, hoje: date) -> dict:
@@ -45,7 +46,7 @@ def _regiao(regiao, montados, dados: Dados, catalogo, hoje: date) -> dict:
             "id": s.id, "nome": s.nome, "regra": s.regra, "series": [i.split("__")[0] for i in s.series],
             "direcao": achado[1] if achado else None, "data": rotulo(achado[0]) if achado else None,
             "atrasado": tarde, "publicado": all(catalogo[i.split("__")[0]].publicavel for i in s.series),
-            "mini": _mini({k: v for k, v in m.items() if k <= este_mes}),
+            "mini": _mini({k: v for k, v in m.items() if k <= este_mes}, MINI_DO_SINAL),
         })
     # O histórico supõe a demora normal de cada fonte; no mês atual vale o que já foi publicado, como no resumo.
     passado = [[rotulo(k), *resto] for k, *resto in historico(regiao, montados, hoje) if k < este_mes]
@@ -59,7 +60,7 @@ def _regiao(regiao, montados, dados: Dados, catalogo, hoje: date) -> dict:
     }
 
 
-def _canais(montados, dados: Dados) -> list[dict]:
+def _canais(montados, dados: Dados, hoje: date) -> list[dict]:
     selic, fed = para_mensal(dados("selic_mensal")), para_mensal(dados("juro_fed"))
     canais = [
         ("dolar", "Dólar, média do mês", "R$ por US$", para_mensal(dados("dolar"))),
@@ -68,7 +69,9 @@ def _canais(montados, dados: Dados) -> list[dict]:
         ("china", "China: indicador antecedente", "índice", montados["antecedente_china"]),
     ]
     return [{"id": id, "nome": nome, "unidade": un, "valor": round(m[max(m)], 2) if m else None,
-             "data": rotulo(max(m)) if m else None, "mini": _mini(m)} for id, nome, un, m in canais]
+             "data": rotulo(max(m)) if m else None, "mini": _mini(m, MINI),
+             # só o dólar é diário; a média do mês atual ainda vai mudar
+             "parcial": id == "dolar" and bool(m) and rotulo(max(m)) == hoje.isoformat()[:7]} for id, nome, un, m in canais]
 
 
 def _ultima_coleta(estado: dict | None, hoje: date) -> str:
@@ -138,7 +141,7 @@ def construir(catalogo: dict[str, Serie], ler: Dados, hoje: date, pasta: Path,
     for s in simples:
         temas.setdefault(s.tema, {"brasil": [], "mundo": []})[s.regiao].append(s.id)
     arquivos = {
-        "inicio.json": {"atualizado": _ultima_coleta(estado, hoje), "regioes": regioes, "canais": _canais(montados, dados),
+        "inicio.json": {"atualizado": _ultima_coleta(estado, hoje), "regioes": regioes, "canais": _canais(montados, dados, hoje),
                         "falhas": _falhas(catalogo, estado, hoje)},
         "temas.json": temas,
         "fontes.json": [{c: getattr(s, c) for c in ("id", "nome", "regiao", "tema", "atribuicao", "link", "publicavel")}

@@ -68,7 +68,7 @@ try {
   porId("detalhes").replaceChildren(...lados.map((l) => detalhes(l, d.regioes[l])));
   document.dispatchEvent(new Event("cor"));
   porId("canais").replaceChildren(...d.canais.map((c) => el("div", {},
-    el("h3", {}, t(c.nome)), el("p", { classe: "numero" }, valor(c.valor, c.unidade)), el("p", { classe: "nota" }, mes(c.data)), mini(c.mini))));
+    el("h3", {}, t(c.nome)), el("p", { classe: "numero" }, valor(c.valor, c.unidade)), el("p", { classe: "nota" }, mes(c.data) + (c.parcial ? ` · ${t("mês parcial")}` : "")), mini(c.mini))));
 } catch (e) {
   falhou(porId("resumos"), e);
   porId("atualizado").textContent = "";

@@ -91,6 +91,20 @@ def test_parcial(montar):
     assert dolar["atrasado"] is False and dolar["data"] == "2026-11" and m["parcial"] is False
 
 
+def test_linha_do_sinal_mostra_so_os_meses_que_a_regra_compara(montar):
+    """Três meses recentes contra três meses, seis meses antes: uma linha maior pode subir ao lado de "piorando"."""
+    d = json.loads(montar()["inicio.json"])
+    assert {len(s["mini"]) for r in d["regioes"].values() for s in r["sinais"]} == {9}
+    assert {len(c["mini"]) for c in d["canais"]} == {36}
+
+
+def test_canal_com_mes_incompleto_e_marcado(montar):
+    canais = lambda a: {c["id"]: c["parcial"] for c in json.loads(a["inicio.json"])["canais"]}
+    assert canais(montar()) == {"dolar": True, "diferencial": False, "commodities_usd": False, "china": False}
+    ate_nov = lambda id: {d: v for d, v in pontos(id).items() if d < "2026-12"}
+    assert canais(montar(ate_nov))["dolar"] is False
+
+
 def test_repetir_da_o_mesmo_resultado(montar):
     assert montar() == montar()
 
