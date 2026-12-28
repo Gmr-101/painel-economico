@@ -1,3 +1,4 @@
+import { maisRecentes } from "./calculo.js";
 import { LADOS, el, falhou, ler, tabela } from "./dados.js";
 import { data, mes } from "./formato.js";
 import { idioma, t } from "./idioma.js";
@@ -10,10 +11,19 @@ const SENTIMENTOS = {
 const nome = (s) => SENTIMENTOS[s][0];
 const marcado = (s, marca = "span") => el(marca, { classe: `${marca === "p" ? "frase " : ""}${SENTIMENTOS[s][1]}` }, nome(s));
 
+const tituloDe = (c) => `${c.gestora} ${c.fundo}`.trim();
+const ancora = (c) => `${c.mes}-${tituloDe(c)}`.toLowerCase().replace(/[^\p{L}\d]+/gu, "-");
+
+function visaoGeral(cartas) {
+  return el("div", { classe: "texto visao" }, tabela([{ t: t("Gestora") }, { t: t("Mês") }, ...Object.values(LADOS).map((l) => ({ t: l }))],
+    maisRecentes(cartas).map((c) => [el("a", { href: `#${ancora(c)}` }, tituloDe(c)), mes(c.mes), ...Object.keys(LADOS).map((l) => marcado(c[l]))]),
+    t("Sentimento de cada gestora")));
+}
+
 function carta(c) {
-  const titulo = `${c.gestora} ${c.fundo}`.trim();
+  const titulo = tituloDe(c);
   const paginas = c.temas.some((x) => x.pagina);
-  return el("article", { classe: "carta" },
+  return el("article", { classe: "carta", id: ancora(c) },
     el("h2", {}, `${titulo}, ${mes(c.mes)}`),
     el("p", { classe: "nota" }, el("a", { href: c.link, rel: "noreferrer" }, t("Carta original")), ` · ${t("Lida em {data}", { data: data(c.lida_em) })}`),
     el("div", { classe: "lados resumos" }, Object.keys(LADOS).map((l) => el("div", {}, el("h3", {}, LADOS[l]), marcado(c[l], "p")))),
@@ -28,7 +38,7 @@ function carta(c) {
 
 try {
   const cartas = await ler("cartas");
-  onde.replaceChildren(...(cartas.length ? cartas.map(carta) : [el("p", {}, t("Nenhuma carta por enquanto."))]));
+  onde.replaceChildren(...(cartas.length ? [visaoGeral(cartas), ...cartas.map(carta)] : [el("p", {}, t("Nenhuma carta por enquanto."))]));
 } catch (e) {
   falhou(onde, e);
 }

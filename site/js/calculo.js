@@ -51,6 +51,12 @@ export function regraDiferente(s) {
     s.publicado ? "" : t("Fora da contagem: a fonte ainda não autorizou a publicação.")].filter(Boolean).join(" ");
 }
 
+/** A primeira carta de cada fundo; a lista já vem da mais nova para a mais antiga. */
+export function maisRecentes(cartas) {
+  const fundo = (c) => `${c.gestora}|${c.fundo}`;
+  return cartas.filter((c, i) => cartas.findIndex((x) => fundo(x) === fundo(c)) === i);
+}
+
 const NA_PAGINA_DE_JUROS = { curva_br: "curvas", bancos_centrais: "bancos" };
 
 export function enderecoDaSerie(id) {

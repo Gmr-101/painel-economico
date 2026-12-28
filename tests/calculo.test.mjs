@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { recortar, paraCsv, idValido, alinhar, regraEmTexto, regraDiferente, enderecoDaSerie } from "../site/js/calculo.js";
+import { recortar, paraCsv, idValido, alinhar, regraEmTexto, regraDiferente, maisRecentes, enderecoDaSerie } from "../site/js/calculo.js";
 import { dataDe, escala, marcas, valor } from "../site/js/formato.js";
 
 const datas = ["2020-01-01", "2024-06-01", "2025-06-01", "2026-06-01"];
@@ -86,4 +86,11 @@ test("só os sinais fora da regra geral ganham explicação", () => {
   assert.equal(regraDiferente({ regra: "sobe", publicado: false }), fora);
   assert.equal(regraDiferente({ regra: "desce", publicado: true }), regraEmTexto("desce"));
   assert.equal(regraDiferente({ regra: "positivo", publicado: false }), `${regraEmTexto("positivo")} ${fora}`);
+});
+
+test("a visão geral traz só a carta mais recente de cada fundo", () => {
+  const c = (gestora, fundo, mes) => ({ gestora, fundo, mes });
+  const cartas = [c("Kinea", "Sigma", "2026-12"), c("Kinea", "Atlas", "2026-11"), c("Genoa", "", "2026-11"), c("Kinea", "Sigma", "2026-10")];
+  assert.deepEqual(maisRecentes(cartas), cartas.slice(0, 3));
+  assert.deepEqual(maisRecentes([]), []);
 });

@@ -98,6 +98,7 @@ button[aria-pressed="true"] { background: var(--texto); color: var(--fundo); bor
 .legenda svg { width: 26px; height: 8px; margin-right: 6px; }
 .curvas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
 
+.visao { margin-bottom: 36px; }
 .carta { border-top: 1px solid var(--texto); padding: 14px 0 32px; max-width: 760px; }
 .carta h2 { margin: 0; }
 .carta .lados { margin: 14px 0 4px; }
@@ -139,5 +140,5 @@ details { margin: 16px 0; } summary { cursor: pointer; padding: 6px 0; }
   .detalhes, .temas { grid-template-columns: 1fr; gap: 40px; }
   .contagem { font-size: .9375rem; margin-bottom: 12px; }
 }
-@media (max-width: 480px) { .carta table { font-size: .875rem; } .carta th, .carta td { padding-right: 10px; } .carta td:first-child { min-width: 6em; } .carta td.n, .carta th.n { padding-left: 0; padding-right: 0; } .sinal { grid-template-columns: minmax(0, 1fr) 112px; } .sinal .mini { display: none; } }
+@media (max-width: 480px) { .carta table, .visao table { font-size: .875rem; } .carta th, .carta td, .visao th, .visao td { padding-right: 10px; } .carta td:first-child { min-width: 6em; } .carta td.n, .carta th.n { padding-left: 0; padding-right: 0; } .sinal { grid-template-columns: minmax(0, 1fr) 112px; } .sinal .mini { display: none; } }
 @media (prefers-reduced-motion: no-preference) { a { transition: text-decoration-color .15s; } }

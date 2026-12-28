@@ -512,6 +512,9 @@
 "Página": "Page",
 "Sentimento por tema, {nome}": "Sentiment by topic, {nome}",
 "Em {mes}: Brasil, {brasil}; Mundo, {mundo}.": "In {mes}: Brazil, {brasil}; World, {mundo}.",
+"Gestora": "Manager",
+"Mês": "Month",
+"Sentimento de cada gestora": "Sentiment of each manager",
 "Lida em {data}": "Read on {data}",
 "Nenhuma carta por enquanto.": "No letters yet."
 }
