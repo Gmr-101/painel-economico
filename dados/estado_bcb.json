@@ -2,7 +2,7 @@
  "cdi": {
   "erro": null,
   "ultima_coleta": "2026-12-29",
-  "ultima_data": "2026-12-24"
+  "ultima_data": "2026-12-28"
  },
  "commodities_br": {
   "erro": null,
@@ -52,7 +52,7 @@
  "dolar": {
   "erro": null,
   "ultima_coleta": "2026-12-29",
-  "ultima_data": "2026-12-28"
+  "ultima_data": "2026-12-29"
  },
  "dolar_mensal": {
   "erro": null,
@@ -137,7 +137,7 @@
  "reservas": {
   "erro": null,
   "ultima_coleta": "2026-12-29",
-  "ultima_data": "2026-12-24"
+  "ultima_data": "2026-12-28"
  },
  "selic_mensal": {
   "erro": null,
