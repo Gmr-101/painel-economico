@@ -106,6 +106,14 @@ def test_erro_definitivo_nao_repete(servidor):
     assert len(chamadas) == 1
 
 
+def test_resposta_304_tem_erro_proprio_e_nao_repete_o_mesmo_endereco(servidor):
+    chamadas, roteiro = servidor
+    roteiro.append(erro(304))
+    with pytest.raises(rede.SemConteudo, match="HTTP 304"):
+        buscar(URL)
+    assert len(chamadas) == 1
+
+
 def test_erro_nao_mostra_chave(servidor):
     servidor[1].append(erro(400))
     with pytest.raises(FalhaDeRede) as e:

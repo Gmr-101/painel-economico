@@ -25,6 +25,10 @@ class FalhaDeRede(Exception):
     """A fonte não respondeu como deveria. A mensagem nunca traz os parâmetros do pedido."""
 
 
+class SemConteudo(FalhaDeRede):
+    """HTTP 304: "nada mudou", sem os dados. Repetir o mesmo endereço traz o mesmo vazio."""
+
+
 class _SemRedirecionar(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *a, **k):
         return None
@@ -102,6 +106,8 @@ def _tentar(url: str, cabecalhos: dict[str, str]) -> bytes:
                 url = novo
                 continue
             motivo = f"HTTP {e.code}"
+            if e.code == 304:
+                raise SemConteudo(f"{host}: {motivo}") from None
             if e.code != 429 and e.code < 500:
                 raise FalhaDeRede(f"{host}: {motivo}") from None
         except (OSError, http.client.HTTPException) as e:

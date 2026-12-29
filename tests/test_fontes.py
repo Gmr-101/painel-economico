@@ -5,6 +5,7 @@ import pytest
 
 from painel.catalogo import carregar
 from painel.fontes import RespostaInvalida, bcb, bis, focus, sidra, tesouro
+from painel.rede import SemConteudo
 
 CAT = carregar()
 HOJE = date(2026, 12, 21)
@@ -16,6 +17,8 @@ def responde(*corpos):
     def buscar(url, params=None, cabecalhos=None):
         pedidos.append((url, params or {}, cabecalhos or {}))
         c = fila.pop(0) if len(fila) > 1 else fila[0]
+        if isinstance(c, Exception):
+            raise c
         return c if isinstance(c, bytes) else json.dumps(c).encode()
 
     buscar.pedidos = pedidos
@@ -37,6 +40,21 @@ def test_bcb_divide_em_janelas_de_10_anos():
     assert len(bcb.ler(CAT["dolar"], HOJE, b)) == 3
     janelas = [(p["dataInicial"], p["dataFinal"]) for _, p, _ in b.pedidos]
     assert janelas == [("01/01/2003", "31/12/2012"), ("01/01/2013", "31/12/2022"), ("01/01/2023", "21/12/2026")]
+
+
+def test_bcb_304_pede_de_novo_com_um_dia_a_mais_e_descarta_esse_dia():
+    """O BCB guarda a resposta vazia por 15 minutos para aquelas datas; só datas diferentes trazem os dados."""
+    b = responde(SemConteudo("304"), [{"data": "31/12/1999", "valor": "9"}, {"data": "01/01/2000", "valor": "0.62"}])
+    assert bcb.ler(CAT["ipca_mensal"], HOJE, b) == {"2000-01-01": 0.62}
+    assert [(p["dataInicial"], p["dataFinal"]) for _, p, _ in b.pedidos] == [
+        ("01/01/2000", "21/12/2026"), ("31/12/1999", "21/12/2026")]
+
+
+def test_bcb_304_seguido_desiste():
+    b = responde(SemConteudo("304"))
+    with pytest.raises(SemConteudo):
+        bcb.ler(CAT["ipca_mensal"], HOJE, b)
+    assert len(b.pedidos) == 2
 
 
 def test_bcb_descarta_futuro_e_nulos():
