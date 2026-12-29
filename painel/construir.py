@@ -139,7 +139,9 @@ def construir(catalogo: dict[str, Serie], ler: Dados, hoje: date, pasta: Path,
     simples = [s for s in catalogo.values() if s.id not in VARIAS_COLUNAS]
     temas: dict = {}
     for s in simples:
-        temas.setdefault(s.tema, {"brasil": [], "mundo": []})[s.regiao].append(s.id)
+        lados = temas.setdefault(s.tema, {"brasil": [], "mundo": []})
+        if s.publicavel:
+            lados[s.regiao].append(s.id)
     arquivos = {
         "inicio.json": {"atualizado": _ultima_coleta(estado, hoje), "regioes": regioes, "canais": _canais(montados, dados, hoje),
                         "falhas": _falhas(catalogo, estado, hoje)},

@@ -14,10 +14,9 @@ function quadro(s) {
     el("div", { classe: "cabeca" },
       el("h3", {}, el("a", { href: enderecoDaSerie(s.id) }, t(s.nome))),
       s.valores.length ? el("span", { classe: "atual" }, valor(s.valores.at(-1), s.unidade)) : null),
-    el("p", { classe: "nota" }, s.publicavel
-      ? t("{unidade} · último dado {data}", { unidade: rotuloDaUnidade(s.unidade), data: dataDe(s.ultima, s.frequencia) }) + (s.atrasado ? ` · ${t("atrasado")}` : "")
-      : t("Dados não publicados aqui: aguardando autorização da fonte.")),
-    s.publicavel ? linha({ nome: t(s.nome), ...r, unidade: s.unidade, frequencia: s.frequencia }) : null);
+    el("p", { classe: "nota" },
+      t("{unidade} · último dado {data}", { unidade: rotuloDaUnidade(s.unidade), data: dataDe(s.ultima, s.frequencia) }) + (s.atrasado ? ` · ${t("atrasado")}` : "")),
+    linha({ nome: t(s.nome), ...r, unidade: s.unidade, frequencia: s.frequencia }));
 }
 
 function periodos(aoMudar) {

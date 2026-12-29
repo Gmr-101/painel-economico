@@ -135,6 +135,13 @@ def test_nao_apaga_a_pasta(tmp_path, monkeypatch):
     construir(carregar(), pontos, HOJE, tmp_path)
 
 
+def test_serie_sem_licenca_fica_fora_da_lista_de_temas(montar):
+    """Sem valores para mostrar, ela só aparece em Método; volta sozinha quando a licença for confirmada."""
+    brasil = lambda **licenca: json.loads(montar(**licenca)["temas.json"])["atividade"]["brasil"]
+    assert "icc" in brasil()
+    assert "icc" not in brasil(icc="confirmar") and "ibc_br" in brasil(icc="confirmar")
+
+
 def test_fontes_lista_todas_as_series(montar):
     f = json.loads(montar(icc="confirmar")["fontes.json"])
     assert len(f) == len(carregar())

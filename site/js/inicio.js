@@ -12,7 +12,6 @@ function seta(s, texto, classe) {
 }
 
 function doSinal(s) {
-  if (!s.publicado) return seta("·", t("não publicado"), "dx");
   if (s.atrasado) return seta("·", t("atrasado"), "dx");
   const d = direcao(s.direcao);
   return seta(d.seta, d.texto, s.direcao === null ? "dx" : `d${s.direcao}`);
@@ -40,9 +39,9 @@ function detalhes(lado, r) {
     el("ul", { classe: "lista" }, r.fatos.map((f) =>
       medida(t(f.nome), f.serie, valor(f.valor, f.unidade), mes(f.data) + (f.atrasado ? ` · ${t("atrasado")}` : "")))),
     el("h3", {}, t("Sinais")),
-    el("ul", { classe: "lista" }, r.sinais.map((s) => el("li", { classe: "sinal" },
+    el("ul", { classe: "lista" }, r.sinais.filter((s) => s.publicado).map((s) => el("li", { classe: "sinal" },
       el("div", {}, el("a", { href: enderecoDaSerie(s.series[0]) }, t(s.nome)),
-        el("div", { classe: "nota" }, s.publicado ? mes(s.data) : t("aguardando autorização da fonte"))),
+        el("div", { classe: "nota" }, mes(s.data))),
       mini(s.mini), doSinal(s)))),
     el("h3", {}, t("Sinais melhorando ao longo do tempo")),
     linha({ nome: t("Parcela de sinais melhorando, {lado}", { lado: LADOS[lado] }), datas: h.map((x) => `${x[0]}-01`),
