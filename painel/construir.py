@@ -138,7 +138,8 @@ def construir(catalogo: dict[str, Serie], ler: Dados, hoje: date, pasta: Path,
     regioes = {r: _regiao(r, montados, dados, catalogo, hoje) for r in ("brasil", "mundo")}
     simples = [s for s in catalogo.values() if s.id not in VARIAS_COLUNAS]
     temas: dict = {}
-    for s in simples:
+    nos_sinais = {id for s in SINAIS for id in s.series}
+    for s in sorted(simples, key=lambda s: s.id not in nos_sinais):  # primeiro o que explica o resumo; depois, a ordem do catálogo
         lados = temas.setdefault(s.tema, {"brasil": [], "mundo": []})
         if s.publicavel:
             lados[s.regiao].append(s.id)

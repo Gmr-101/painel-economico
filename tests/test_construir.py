@@ -119,6 +119,14 @@ def test_series_e_temas(montar):
     assert "curva_br" not in t["juros"]["brasil"] and "bancos_centrais" not in t["juros"]["mundo"]
 
 
+def test_tema_mostra_primeiro_o_que_entra_nos_sinais(montar):
+    t = json.loads(montar()["temas.json"])
+    assert t["atividade"]["mundo"] == ["licencas_eua", "encomendas_eua", "antecedente_china", "antecedente_alemanha",
+                                       "industria_eua", "pib_euro", "exportacoes_china", "antecedente_eua"]
+    assert t["juros"]["brasil"] == ["selic_mensal", "selic_meta", "cdi"]
+    assert t["fiscal"]["brasil"] == ["primario", "juros_nominais", "dbgg", "dlsp"]  # nenhum sinal: ordem do catálogo
+
+
 def test_arquivo_antigo_some(tmp_path):
     (tmp_path / "series").mkdir()
     (tmp_path / "series" / "extinta.json").write_text("{}")
