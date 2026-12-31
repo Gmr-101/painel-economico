@@ -135,9 +135,9 @@
   "ultima_data": "2026-11-01"
  },
  "reservas": {
-  "erro": "resposta que não é JSON",
-  "ultima_coleta": "2026-12-29",
-  "ultima_data": "2026-12-28"
+  "erro": null,
+  "ultima_coleta": "2026-12-30",
+  "ultima_data": "2026-12-29"
  },
  "selic_mensal": {
   "erro": null,
